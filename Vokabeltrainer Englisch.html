@@ -93,7 +93,7 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#1d2233}
 </style>
   <div class="bar"><div class="prog"><i id="prog"></i></div><span class="score" id="score"></span></div>
   <div id="stage"></div>
-  <p class="tiny">Groß-/Kleinschreibung, Artikel und Klammern zählen nicht. Bei mehreren Bedeutungen reicht eine.</p>
+  <p class="tiny">Falsche Vokabeln kommen nach 2-3 Karten wieder, bis sie zweimal hintereinander sitzen. Sofort gewusste kommen höchstens zweimal. Was sicher sitzt, kommt in späteren Runden seltener (Karteikasten mit 5 Fächern).<br>Groß-/Kleinschreibung, Artikel und Klammern zählen nicht. Bei mehreren Bedeutungen reicht eine.</p>
 </main>
 
 <style>
@@ -105,6 +105,7 @@ td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-
 td:first-child{background:var(--yl);width:46%;font-weight:700}
 td:last-child{background:var(--bl)}
 tr:last-child td{border-bottom:0}
+.lv{font-size:11px;letter-spacing:2px;color:var(--b)}
 .flag{color:var(--red);font-weight:900;font-size:13px;margin-left:4px;white-space:nowrap}
 </style>
 <section class="wrap" id="list">
@@ -136,7 +137,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let miss=store.get("vt-miss",{}); // id -> Anzahl Fehler
 let S=store.get("vt-set",{pages:PAGES.slice(),only:false,dir:"en",mode:"type"});
-let D="en",deck=[],idx=0,ok=0,no=0,wrongList=[],locked=false;
+let D="en",deck=[],ok=0,no=0,wrongList=[],locked=false;
 
 // ---------- Auswahl ----------
 function renderSetup(){
@@ -171,26 +172,58 @@ function check(input,target){
   return"no";
 }
 
-// ---------- Ablauf ----------
+// ---------- Ablauf: Leitner-Kasten (5 Fächer) + Wiederholung in der Runde ----------
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const INT=[0,1,1,2,4,8]; // Fach 1-2: jede Runde, Fach 3: jede 2., Fach 4: jede 4., Fach 5: jede 8. Runde
+let st=store.get("vt-st",{}),R=store.get("vt-r",0),info={},total=0,done=0;
+const box=v=>(st[v.id]&&st[v.id].b)||0; // 0 = noch nie gelernt
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function pool(){return S.only?V.filter(v=>miss[v.id]):V.filter(v=>S.pages.includes(v.p))}
-function start(){deck=shuffle(pool().slice());idx=0;ok=0;no=0;wrongList=[];show()}
+function start(list){
+  R++;store.set("vt-r",R);
+  let c=list||pool();
+  if(!list&&!S.only){
+    const due=c.filter(v=>{const s=st[v.id];return !s||R-s.r>=INT[s.b]});
+    const min=Math.min(c.length,12); // mindestens 12 Karten pro Runde, aufgefüllt mit den am längsten nicht gesehenen
+    if(due.length<min)due.push(...c.filter(v=>!due.includes(v)).sort((a,b)=>st[a.id].r-st[b.id].r).slice(0,min-due.length));
+    c=due;
+  }
+  deck=shuffle(c.slice());total=deck.length;done=0;ok=0;no=0;wrongList=[];info={};
+  for(const v of deck)info[v.id]={n:0,missed:false,streak:0};
+  show();
+}
+function retire(v){
+  const i=info[v.id],s=st[v.id]||{b:0,r:0};
+  s.b=i.missed?1:Math.min(5,Math.max(1,s.b)+1); // ohne Fehler ein Fach weiter, mit Fehler zurück in Fach 1
+  s.r=R;st[v.id]=s;store.set("vt-st",st);
+  if(s.b>=3&&miss[v.id]){delete miss[v.id];store.set("vt-miss",miss)}
+  if(i.missed)wrongList.push(v);
+  done++;
+}
+function schedule(v,right){
+  const i=info[v.id];i.n++;
+  const put=p=>deck.splice(Math.min(p,deck.length),0,v);
+  if(!right){i.missed=true;i.streak=0;miss[v.id]=(miss[v.id]||0)+1;store.set("vt-miss",miss);put(rnd(2,3));return}
+  if(i.missed){if(++i.streak>=2)retire(v);else put(rnd(4,6));return} // nach Fehler: 2x hintereinander richtig
+  if(i.n===1&&box(v)<3&&deck.length>1){put(rnd(7,10));return}        // sofort gewusst: 1 Kontrolle später
+  retire(v);                                                           // sicher (ab Fach 3): 1x reicht
+}
 const ask=v=>D==="en"?v.en:v.de, sol=v=>D==="en"?v.de:v.en;
-function bar(){$("#prog").style.width=(deck.length?idx/deck.length*100:0)+"%";$("#score").innerHTML=`${Math.min(idx+1,deck.length)}/${deck.length} · <span class="ok">✓ ${ok}</span> <span class="no">✗ ${no}</span>`}
+function bar(){$("#prog").style.width=(total?done/total*100:0)+"%";$("#score").innerHTML=`${done}/${total} sitzen · <span class="ok">✓ ${ok}</span> <span class="no">✗ ${no}</span>`}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\((to|plural)\)/g,"").replace(/sth\./g,"something").replace(/sb\./g,"somebody"));u.lang="en-GB";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function cardHTML(v,reveal){
-  const en=D==="en";
+  const en=D==="en",rep=info[v.id]&&info[v.id].n;
   return `<div class="card anim"><button class="say" id="say" aria-label="Englisch vorlesen">🔊</button>
-    <div class="side">${en?"Englisch":"Deutsch"} · S. ${v.p}</div>
+    <div class="side">${en?"Englisch":"Deutsch"} · S. ${v.p}${rep?' · <span style="color:var(--red)">Wiederholung</span>':""}</div>
     <div class="q">${esc(ask(v))}</div>
     <div class="hint">${v.h?esc(v.h):""}</div>
     ${reveal?`<div class="ans"><small>${en?"Deutsch":"Englisch"}</small>${esc(sol(v))}</div>`:""}</div>`;
 }
 function show(){
   locked=false;bar();
-  if(!deck.length){$("#stage").innerHTML=`<div class="card"><div class="q" style="font-size:24px">Keine Vokabeln ausgewählt.</div></div>`;return}
-  if(idx>=deck.length)return finish();
-  const v=deck[idx];
+  if(!total){$("#stage").innerHTML=`<div class="card"><div class="q" style="font-size:24px">Keine Vokabeln ausgewählt.</div></div>`;return}
+  if(!deck.length)return finish();
+  const v=deck.shift();
   D=S.dir==="mix"?(Math.random()<.5?"en":"de"):S.dir;
   if(S.mode==="type"){
     $("#stage").innerHTML=cardHTML(v,false)+`<form class="act" id="f"><input class="inp" id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Übersetzung eintippen"><div class="fb" id="fb"></div><div class="two"><button type="button" id="skip">Weiß nicht</button><button class="big" id="go">Prüfen</button></div></form>`;
@@ -210,33 +243,32 @@ function show(){
     $("#stage").innerHTML=cardHTML(v,false)+`<div class="act"><button class="big" id="flip">Umdrehen</button></div>`;
     $("#flip").addEventListener("click",()=>{
       $("#stage").innerHTML=cardHTML(v,true)+`<div class="act two"><button class="nope" id="n">Wusste ich nicht</button><button class="yes" id="y">Gewusst</button></div>`;
-      bindSay(v);$("#y").addEventListener("click",()=>{tally(true,v);next()});$("#n").addEventListener("click",()=>{tally(false,v);next()});
+      bindSay(v);
+      $("#y").addEventListener("click",()=>{ok++;schedule(v,true);next()});
+      $("#n").addEventListener("click",()=>{no++;schedule(v,false);next()});
     });
   }
   bindSay(v);
 }
 function bindSay(v){const b=$("#say");if(b)b.addEventListener("click",()=>speak(v.en))}
-function tally(r,v){
-  if(r){ok++;if(miss[v.id]){miss[v.id]--;if(miss[v.id]<=0)delete miss[v.id]}}
-  else{no++;miss[v.id]=(miss[v.id]||0)+1;wrongList.push(v)}
-  store.set("vt-miss",miss);
-}
 function grade(res,v,auto){
-  locked=true;const fb=$("#fb");const right=res!=="no";tally(right,v);bar();
+  locked=true;const fb=$("#fb");const right=res!=="no";
+  if(right)ok++;else no++;
+  schedule(v,right);bar();
   fb.className="fb "+res;
-  fb.innerHTML=res==="ok"?"Richtig!":res==="near"?`Fast! Richtig geschrieben: ${esc(sol(v))}`:`Lösung: ${esc(sol(v))}`;
+  fb.innerHTML=res==="ok"?"Richtig!":res==="near"?`Fast! Richtig geschrieben: ${esc(sol(v))}`:`Lösung: ${esc(sol(v))}<br><small>Kommt gleich nochmal.</small>`;
   if(D==="en"||right)speak(v.en);
   if(S.mode==="type"){$("#go").textContent="Weiter";$("#skip").textContent="Weiter";$("#in").readOnly=true;$("#go").focus()}
-  if(auto)setTimeout(next,right?900:2000);
+  if(auto)setTimeout(next,right?900:2200);
 }
-function next(){idx++;show()}
+function next(){show()}
 function finish(){
-  bar();renderSetup();const pct=Math.round(ok/deck.length*100);
-  $("#stage").innerHTML=`<div class="card done anim"><div class="big-n">${pct}%</div><div class="q" style="font-size:24px">${pct>=90?"Super gemacht!":pct>=70?"Gut gemacht!":"Weiter üben!"}</div><div class="hint">${ok} von ${deck.length} richtig</div>
+  bar();renderSetup();const first=total-wrongList.length,pct=Math.round(first/total*100);
+  $("#stage").innerHTML=`<div class="card done anim"><div class="big-n">${pct}%</div><div class="q" style="font-size:24px">${pct>=90?"Super gemacht!":pct>=70?"Gut gemacht!":"Weiter üben!"}</div><div class="hint">${first} von ${total} sofort gewusst. Alle sitzen jetzt.</div>
     ${wrongList.length?`<ul class="miss">${wrongList.map(v=>`<li><span>${esc(v.en)}</span><b>${esc(v.de)}</b></li>`).join("")}</ul>`:""}</div>
-    <div class="act ${wrongList.length?"two":""}">${wrongList.length?`<button id="rw">Nur Fehler üben</button>`:""}<button class="big" id="again">Nochmal</button></div>`;
-  $("#again").addEventListener("click",start);
-  if(wrongList.length)$("#rw").addEventListener("click",()=>{deck=shuffle(wrongList.slice());idx=0;ok=0;no=0;wrongList=[];show()});
+    <div class="act ${wrongList.length?"two":""}">${wrongList.length?`<button id="rw">Fehler nochmal</button>`:""}<button class="big" id="again">Nächste Runde</button></div>`;
+  $("#again").addEventListener("click",()=>start());
+  if(wrongList.length){const w=wrongList.slice();$("#rw").addEventListener("click",()=>start(w))}
 }
 
 // ---------- Liste ----------
@@ -244,7 +276,7 @@ function renderList(){
   const q=norm($("#q").value||"");
   const L=V.filter(v=>!q||norm(v.en).includes(q)||norm(v.de).includes(q)||v.en.toLowerCase().includes(q)||v.de.toLowerCase().includes(q));
   $("#tbl").innerHTML=PAGES.map(p=>{const r=L.filter(v=>v.p===p);if(!r.length)return"";
-    return `<div class="pg">Seite ${p} · ${r.length} Vokabeln</div><table>${r.map(v=>`<tr><td>${esc(v.en)}${miss[v.id]?`<span class="flag">✗${miss[v.id]}</span>`:""}</td><td>${esc(v.de)}${v.h?`<br><small style="color:var(--mut)">${esc(v.h)}</small>`:""}</td></tr>`).join("")}</table>`}).join("")||`<p class="hint">Nichts gefunden.</p>`;
+    return `<div class="pg">Seite ${p} · ${r.length} Vokabeln</div><table>${r.map(v=>`<tr><td>${esc(v.en)}${miss[v.id]?`<span class="flag">✗${miss[v.id]}</span>`:""}<br><span class="lv" title="Fach ${box(v)} von 5">${"●".repeat(box(v))}${"○".repeat(5-box(v))}</span></td><td>${esc(v.de)}${v.h?`<br><small style="color:var(--mut)">${esc(v.h)}</small>`:""}</td></tr>`).join("")}</table>`}).join("")||`<p class="hint">Nichts gefunden.</p>`;
 }
 $("#q").addEventListener("input",renderList);
 function tab(t){$("#tLearn").setAttribute("aria-pressed",t==="learn");$("#tList").setAttribute("aria-pressed",t==="list");$("#learn").style.display=t==="learn"?"":"none";$("#list").style.display=t==="list"?"block":"none";if(t==="list")renderList();else renderSetup()}

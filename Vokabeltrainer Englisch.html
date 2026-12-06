@@ -29,7 +29,7 @@ header{background:var(--y);padding:18px 16px 14px}
 header .wrap{padding-bottom:0;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#1d2233}
 .sub{margin:4px 0 0;color:#3a3f50;font-weight:700;font-size:15px}
-.tabs{display:flex;gap:6px;margin-top:2px}
+.tabs{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}
 .tabs button{border-color:transparent;background:rgba(255,255,255,.55);color:#1d2233}
 .tabs button[aria-pressed=true]{background:#1d2233;color:#fff}
 </style>
@@ -38,6 +38,7 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#1d2233}
   <div class="tabs" role="tablist">
     <button id="tLearn" aria-pressed="true">Lernen</button>
     <button id="tList" aria-pressed="false">Liste</button>
+    <button id="tPar" aria-pressed="false">Eltern</button>
   </div>
 </div></header>
 
@@ -61,7 +62,8 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#1d2233}
   </section>
 
 <style>
-.bar{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font-weight:800;font-size:15px}
+.rinfo{margin:20px 0 0;font-weight:800;font-size:15px;color:var(--mut)}.rinfo b{color:var(--ink)}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0 10px;font-weight:800;font-size:15px}
 .prog{flex:1;height:10px;border-radius:99px;background:var(--bl);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--b);transition:width .3s}
 .score{white-space:nowrap}.score .ok{color:var(--grn)}.score .no{color:var(--red)}
@@ -91,9 +93,10 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#1d2233}
 @keyframes pop{0%{transform:scale(.97);opacity:.4}100%{transform:none;opacity:1}}
 .card.anim{animation:pop .22s ease-out}
 </style>
+  <div class="rinfo" id="rinfo"></div>
   <div class="bar"><div class="prog"><i id="prog"></i></div><span class="score" id="score"></span></div>
   <div id="stage"></div>
-  <p class="tiny">Falsche Vokabeln kommen nach 2-3 Karten wieder, bis sie zweimal hintereinander sitzen. Sofort gewusste kommen höchstens zweimal. Was sicher sitzt, kommt in späteren Runden seltener (Karteikasten mit 5 Fächern).<br>Groß-/Kleinschreibung, Artikel und Klammern zählen nicht. Bei mehreren Bedeutungen reicht eine.</p>
+  <p class="tiny">Eine Runde hat bis zu 20 Vokabeln: zuerst fällige Wiederholungen, dann neue in Heft-Reihenfolge.<br>Falsche Vokabeln kommen nach 2-3 Karten wieder, bis sie zweimal hintereinander sitzen. Sofort gewusste kommen höchstens zweimal. Was sicher sitzt, kommt in späteren Runden seltener (Karteikasten mit 5 Fächern).<br>Groß-/Kleinschreibung, Artikel und Klammern zählen nicht. Bei mehreren Bedeutungen reicht eine.</p>
 </main>
 
 <style>
@@ -112,6 +115,22 @@ tr:last-child td{border-bottom:0}
   <input class="inp search" id="q" type="search" placeholder="Suchen, Englisch oder Deutsch" autocomplete="off">
   <div id="tbl"></div>
 </section>
+
+<style>
+#parent{display:none}
+#parent h2{font-size:24px;line-height:1.1;margin:22px 0 4px;font-weight:900}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font-size:26px;line-height:1.1;font-weight:900;color:var(--b)}
+.kpi span{font-size:13px;color:var(--mut);font-weight:700}
+.sec{margin-top:22px}.sec h3{font-size:16px;margin:0 0 8px;font-weight:900}
+.hrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;align-items:center;gap:8px;font-size:14px;padding:3px 0}
+.hrow .tr{height:14px;border-radius:99px;background:var(--bl);overflow:hidden}.hrow .tr i{display:block;height:100%;background:var(--b);border-radius:99px}
+.hrow .v{text-align:right;white-space:nowrap;color:var(--mut);font-weight:700}
+.empty{color:var(--mut);font-size:15px}
+.rep{width:100%;min-height:150px;margin-top:10px;font:14px/1.45 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+</style>
+<section class="wrap" id="parent"></section>
 
 <script>
 {
@@ -174,21 +193,27 @@ function check(input,target){
 
 // ---------- Ablauf: Leitner-Kasten (5 Fächer) + Wiederholung in der Runde ----------
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const INT=[0,1,1,2,4,8]; // Fach 1-2: jede Runde, Fach 3: jede 2., Fach 4: jede 4., Fach 5: jede 8. Runde
-let st=store.get("vt-st",{}),R=store.get("vt-r",0),info={},total=0,done=0;
+const INT=[0,1,2,3,5,8]; // Fach 1: jede Runde, Fach 2: jede 2., Fach 3: jede 3., Fach 4: jede 5., Fach 5: jede 8. Runde
+const MAX=20;
+let st=store.get("vt-st",{}),R=store.get("vt-r",0),LOG=store.get("vt-log",[]),info={},total=0,done=0,t0=0,fin=true;
 const box=v=>(st[v.id]&&st[v.id].b)||0; // 0 = noch nie gelernt
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function pool(){return S.only?V.filter(v=>miss[v.id]):V.filter(v=>S.pages.includes(v.p))}
 function start(list){
-  R++;store.set("vt-r",R);
-  let c=list||pool();
-  if(!list&&!S.only){
-    const due=c.filter(v=>{const s=st[v.id];return !s||R-s.r>=INT[s.b]});
-    const min=Math.min(c.length,12); // mindestens 12 Karten pro Runde, aufgefüllt mit den am längsten nicht gesehenen
-    if(due.length<min)due.push(...c.filter(v=>!due.includes(v)).sort((a,b)=>st[a.id].r-st[b.id].r).slice(0,min-due.length));
-    c=due;
+  if(fin){R++;store.set("vt-r",R)}fin=false; // neue Rundennummer nur nach abgeschlossener Runde
+  let c;
+  if(list)c=list.slice(0,MAX);
+  else if(S.only)c=V.filter(v=>miss[v.id]).sort((a,b)=>miss[b.id]-miss[a.id]).slice(0,MAX);
+  else{
+    const P=V.filter(v=>S.pages.includes(v.p));
+    // 1. fällige Wiederholungen (Fehler zuerst), 2. neue Vokabeln in Heft-Reihenfolge, 3. auffüllen mit lange nicht gesehenen
+    c=P.filter(v=>st[v.id]&&R-st[v.id].r>=INT[st[v.id].b]).sort((a,b)=>st[a.id].b-st[b.id].b||st[a.id].r-st[b.id].r).slice(0,MAX);
+    if(c.length<MAX)c.push(...P.filter(v=>!st[v.id]).slice(0,MAX-c.length));
+    if(c.length<MAX)c.push(...P.filter(v=>!c.includes(v)).sort((a,b)=>st[a.id].r-st[b.id].r).slice(0,MAX-c.length));
   }
-  deck=shuffle(c.slice());total=deck.length;done=0;ok=0;no=0;wrongList=[];info={};
+  const nNew=c.filter(v=>!st[v.id]).length,learned=V.filter(v=>st[v.id]).length;
+  $("#rinfo").innerHTML=c.length?`<b>Runde ${R}</b> · ${c.length} Vokabeln${nNew?`, davon ${nNew} neu`:""} · gelernt ${learned} von ${V.length}`:"";
+  deck=shuffle(c.slice());total=deck.length;done=0;ok=0;no=0;wrongList=[];info={};t0=Date.now();
   for(const v of deck)info[v.id]={n:0,missed:false,streak:0};
   show();
 }
@@ -262,13 +287,65 @@ function grade(res,v,auto){
   if(auto)setTimeout(next,right?900:2200);
 }
 function next(){show()}
+const fmtD=t=>new Date(t).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"});
+const fmtT=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+const mins=s=>Math.max(1,Math.round(s/60));
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function finish(){
-  bar();renderSetup();const first=total-wrongList.length,pct=Math.round(first/total*100);
-  $("#stage").innerHTML=`<div class="card done anim"><div class="big-n">${pct}%</div><div class="q" style="font-size:24px">${pct>=90?"Super gemacht!":pct>=70?"Gut gemacht!":"Weiter üben!"}</div><div class="hint">${first} von ${total} sofort gewusst. Alle sitzen jetzt.</div>
+  fin=true;bar();renderSetup();const first=total-wrongList.length,pct=Math.round(first/total*100),sec=Math.round((Date.now()-t0)/1000);
+  const e={t:Date.now(),s:sec,n:total,f:first,w:wrongList.map(v=>v.id),r:R};
+  LOG.push(e);if(LOG.length>300)LOG=LOG.slice(-300);store.set("vt-log",LOG);
+  $("#stage").innerHTML=`<div class="card done anim"><div class="big-n">${pct}%</div><div class="q" style="font-size:24px">${pct>=90?"Super gemacht!":pct>=70?"Gut gemacht!":"Weiter üben!"}</div><div class="hint">${first} von ${total} sofort gewusst, in ${mins(sec)} Min. Alle sitzen jetzt.</div>
     ${wrongList.length?`<ul class="miss">${wrongList.map(v=>`<li><span>${esc(v.en)}</span><b>${esc(v.de)}</b></li>`).join("")}</ul>`:""}</div>
-    <div class="act ${wrongList.length?"two":""}">${wrongList.length?`<button id="rw">Fehler nochmal</button>`:""}<button class="big" id="again">Nächste Runde</button></div>`;
+    <div class="act"><div class="${wrongList.length?"two":""}" style="display:grid;gap:10px">${wrongList.length?`<button id="rw">Fehler nochmal</button>`:""}<button class="big" id="again">Nächste Runde</button></div>
+    <button id="send">📤 Ergebnis an Papa senden</button><div id="sendfb"></div></div>`;
   $("#again").addEventListener("click",()=>start());
   if(wrongList.length){const w=wrongList.slice();$("#rw").addEventListener("click",()=>start(w))}
+  $("#send").addEventListener("click",()=>send(roundReport(e),$("#send"),$("#sendfb")));
+}
+function todayStats(){const k=dayKey(Date.now()),L=LOG.filter(e=>dayKey(e.t)===k);return{n:L.length,s:L.reduce((a,e)=>a+e.s,0),q:L.reduce((a,e)=>a+e.n,0)}}
+function roundReport(e){
+  const d=todayStats(),W=e.w.map(id=>V[id]);
+  return `📚 Englisch-Vokabeln, ${fmtD(e.t)} ${fmtT(e.t)}
+Runde ${e.r}: ${e.n} Vokabeln in ${mins(e.s)} Min
+Sofort gewusst: ${e.f} von ${e.n} (${Math.round(e.f/e.n*100)} %)
+${W.length?"Falsch: "+W.map(v=>`${v.en} (${v.de})`).join(", "):"Keine Fehler 🎉"}
+Heute: ${d.n} Runde${d.n===1?"":"n"}, ${mins(d.s)} Min
+Gelernt insgesamt: ${V.filter(v=>st[v.id]).length} von ${V.length}, gefestigt (ab Fach 3): ${V.filter(v=>box(v)>=3).length}`;
+}
+function weekReport(){
+  const since=Date.now()-7*864e5,L=LOG.filter(e=>e.t>=since),days=new Set(L.map(e=>dayKey(e.t))).size;
+  const n=L.reduce((a,e)=>a+e.n,0),f=L.reduce((a,e)=>a+e.f,0);
+  const top=V.filter(v=>miss[v.id]).sort((a,b)=>miss[b.id]-miss[a.id]).slice(0,8);
+  return `📚 Englisch-Vokabeln, Wochenbericht bis ${fmtD(Date.now())}
+${L.length} Runden an ${days} von 7 Tagen, ${mins(L.reduce((a,e)=>a+e.s,0))} Min
+Sofort gewusst: ${n?Math.round(f/n*100):0} %
+Gelernt insgesamt: ${V.filter(v=>st[v.id]).length} von ${V.length}, gefestigt (ab Fach 3): ${V.filter(v=>box(v)>=3).length}
+${top.length?"Schwierig: "+top.map(v=>`${v.en} (${v.de})`).join(", "):"Keine offenen Fehler"}`;
+}
+async function send(text,btn,fb){
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);btn.textContent="✓ Kopiert, jetzt in WhatsApp einfügen";return}catch(e){}
+  fb.innerHTML=`<textarea class="rep" readonly>${esc(text)}</textarea>`;
+}
+
+// ---------- Eltern ----------
+function renderParent(){
+  const d=todayStats(),now=Date.now();
+  const days=[...Array(7)].map((_,i)=>{const t=now-(6-i)*864e5,k=dayKey(t),L=LOG.filter(e=>dayKey(e.t)===k);return{t,n:L.length,s:L.reduce((a,e)=>a+e.s,0)}});
+  const maxS=Math.max(60,...days.map(x=>x.s));
+  const cnt=[V.filter(v=>!st[v.id]).length,...[1,2,3,4,5].map(b=>V.filter(v=>box(v)===b).length)];
+  const lbl=["Noch nicht gelernt","Fach 1 (Fehler)","Fach 2","Fach 3","Fach 4","Fach 5 (sicher)"];
+  const top=V.filter(v=>miss[v.id]).sort((a,b)=>miss[b.id]-miss[a.id]).slice(0,10);
+  const last=LOG.slice(-10).reverse();
+  $("#parent").innerHTML=`<h2>Lernübersicht</h2><p class="hint" style="margin:0">Lernstand auf diesem Gerät</p>
+  <div class="kpis"><div class="kpi"><b>${d.n}</b><span>Runden heute</span></div><div class="kpi"><b>${d.s?mins(d.s):0}</b><span>Minuten heute</span></div><div class="kpi"><b>${V.filter(v=>box(v)>=3).length}</b><span>gefestigt von ${V.length}</span></div></div>
+  <div class="sec"><h3>Letzte 7 Tage</h3>${days.map(x=>`<div class="hrow"><span>${fmtD(x.t)}</span><div class="tr"><i style="width:${x.s/maxS*100}%"></i></div><span class="v">${x.n?`${mins(x.s)} Min · ${x.n} R.`:"-"}</span></div>`).join("")}</div>
+  <div class="sec"><h3>Fortschritt im Karteikasten</h3>${cnt.map((c,i)=>`<div class="hrow" style="grid-template-columns:9em minmax(0,1fr) 3em"><span>${lbl[i]}</span><div class="tr"><i style="width:${c/V.length*100}%;${i===1?"background:var(--red)":i===0?"background:var(--line)":""}"></i></div><span class="v">${c}</span></div>`).join("")}</div>
+  <div class="sec"><h3>Schwierige Vokabeln</h3>${top.length?`<ul class="miss" style="margin:0">${top.map(v=>`<li><span>${esc(v.en)} · ${esc(v.de)}</span><b>✗${miss[v.id]}</b></li>`).join("")}</ul>`:`<p class="empty">Keine offenen Fehler.</p>`}</div>
+  <div class="sec"><h3>Letzte Runden</h3>${last.length?`<ul class="miss" style="margin:0">${last.map(e=>`<li><span>${fmtD(e.t)} ${fmtT(e.t)} · ${e.n} Vok. · ${mins(e.s)} Min</span><b style="color:var(--b)">${Math.round(e.f/e.n*100)} %</b></li>`).join("")}</ul>`:`<p class="empty">Noch keine Runde abgeschlossen.</p>`}</div>
+  <div class="act"><button class="big" id="wk">📤 Wochenbericht senden</button><div id="wkfb"></div></div>`;
+  $("#wk").addEventListener("click",()=>send(weekReport(),$("#wk"),$("#wkfb")));
 }
 
 // ---------- Liste ----------
@@ -279,8 +356,8 @@ function renderList(){
     return `<div class="pg">Seite ${p} · ${r.length} Vokabeln</div><table>${r.map(v=>`<tr><td>${esc(v.en)}${miss[v.id]?`<span class="flag">✗${miss[v.id]}</span>`:""}<br><span class="lv" title="Fach ${box(v)} von 5">${"●".repeat(box(v))}${"○".repeat(5-box(v))}</span></td><td>${esc(v.de)}${v.h?`<br><small style="color:var(--mut)">${esc(v.h)}</small>`:""}</td></tr>`).join("")}</table>`}).join("")||`<p class="hint">Nichts gefunden.</p>`;
 }
 $("#q").addEventListener("input",renderList);
-function tab(t){$("#tLearn").setAttribute("aria-pressed",t==="learn");$("#tList").setAttribute("aria-pressed",t==="list");$("#learn").style.display=t==="learn"?"":"none";$("#list").style.display=t==="list"?"block":"none";if(t==="list")renderList();else renderSetup()}
-$("#tLearn").addEventListener("click",()=>tab("learn"));$("#tList").addEventListener("click",()=>tab("list"));
+function tab(t){for(const [b,s,k] of [["#tLearn","#learn","learn"],["#tList","#list","list"],["#tPar","#parent","par"]]){$(b).setAttribute("aria-pressed",t===k);$(s).style.display=t===k?"block":"none"}if(t==="list")renderList();else if(t==="par")renderParent();else renderSetup()}
+$("#tLearn").addEventListener("click",()=>tab("learn"));$("#tList").addEventListener("click",()=>tab("list"));$("#tPar").addEventListener("click",()=>tab("par"));
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&locked&&S.mode==="type"&&document.activeElement.id!=="in"){e.preventDefault();next()}});
 
 if(S.only&&!V.some(v=>miss[v.id]))S.only=false;

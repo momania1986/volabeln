@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vokabeltrainer Englisch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, ein Lernheft für Schüler
+   IDEA: das gelb-blaue Vokabelheft, zweispaltig, als Lernkarte
+   PICTURE: die große Karteikarte ist das Bild
+   COLOUR and TYPE: Heftgelb, Heftblau, rotes Korrekturstift-Akzent; Nunito
+   LAYOUT: Titel, Auswahl, Karte, Antwort; eine Spalte, mobil zuerst */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#16181f);--ink:light-dark(#1d2233,#eef0f6);--mut:light-dark(#5d6478,#a3a9bb);--y:light-dark(#f6dc6b,#c9a92c);--yl:light-dark(#fdf1bf,#2c2a1e);--b:light-dark(#4f63b3,#8d9ce6);--bl:light-dark(#dfe4f6,#232a44);--card:light-dark(#ffffff,#1f2230);--red:light-dark(#d4372c,#ff6b5e);--grn:light-dark(#1f8a4c,#4fd189);--line:light-dark(#e4dcc6,#2f3344)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 14px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--y);padding:18px 16px 14px}
+header .wrap{padding-bottom:0;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#1d2233}
+.sub{margin:4px 0 0;color:#3a3f50;font-weight:700;font-size:15px}
+.tabs{display:flex;gap:6px;margin-top:2px}
+.tabs button{border-color:transparent;background:rgba(255,255,255,.55);color:#1d2233}
+.tabs button[aria-pressed=true]{background:#1d2233;color:#fff}
+</style>
+<header><div class="wrap">
+  <div><h1>Vokabeltrainer</h1><p class="sub">Englisch, Heft S. 26 bis 32</p></div>
+  <div class="tabs" role="tablist">
+    <button id="tLearn" aria-pressed="true">Lernen</button>
+    <button id="tList" aria-pressed="false">Liste</button>
+  </div>
+</div></header>
+
+<style>
+.setup{margin-top:16px;display:grid;gap:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:13px;font-weight:800;color:var(--mut);width:100%;margin-bottom:-2px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);width:100%}
+.seg button{flex:1;border:0;border-radius:0;font-size:15px;padding:8px 6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<main class="wrap" id="learn">
+  <section class="setup">
+    <div class="row"><span class="lbl">Seiten</span><div class="row" id="pages"></div></div>
+    <div class="row"><span class="lbl">Richtung</span>
+      <div class="seg" id="dir"><button data-v="en" aria-pressed="true">Englisch → Deutsch</button><button data-v="de" aria-pressed="false">Deutsch → Englisch</button></div></div>
+    <div class="row"><span class="lbl">Übungsart</span>
+      <div class="seg" id="mode"><button data-v="type" aria-pressed="true">Schreiben</button><button data-v="mc" aria-pressed="false">Auswahl</button><button data-v="card" aria-pressed="false">Karteikarte</button></div></div>
+  </section>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font-weight:800;font-size:15px}
+.prog{flex:1;height:10px;border-radius:99px;background:var(--bl);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--b);transition:width .3s}
+.score{white-space:nowrap}.score .ok{color:var(--grn)}.score .no{color:var(--red)}
+.card{position:relative;background:var(--card);border-radius:20px;border:2px solid var(--line);box-shadow:0 10px 0 -4px var(--y),0 12px 28px rgba(0,0,0,.08);padding:26px 20px 22px;min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:var(--y)}
+.side{font-size:13px;font-weight:800;color:var(--mut)}
+.q{font-size:clamp(28px,8vw,42px);line-height:1.1;font-weight:900;margin:8px 0 4px;text-wrap:balance;overflow-wrap:anywhere}
+.hint{color:var(--mut);font-size:15px;min-height:22px}
+.say{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border-radius:50%;font-size:18px;border-color:transparent;background:var(--bl);color:var(--b)}
+.ans{margin-top:14px;padding-top:14px;border-top:2px dashed var(--line);font-size:22px;font-weight:800;color:var(--b)}
+.ans small{display:block;font-size:15px;font-weight:700;color:var(--mut)}
+.act{display:grid;gap:10px;margin-top:16px}
+.inp{width:100%;font-size:20px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:54px}
+.big{min-height:52px;font-size:18px;background:var(--b);border-color:var(--b);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opt{min-height:56px;font-size:18px;text-align:left;padding:10px 16px}
+.opt.right,.yes{background:var(--grn);border-color:var(--grn);color:#fff}
+.opt.wrong,.nope{background:var(--red);border-color:var(--red);color:#fff}
+.fb{font-weight:800;font-size:17px;min-height:26px;text-align:center}
+.fb.ok{color:var(--grn)}.fb.no{color:var(--red)}.fb.near{color:#b07b00}
+.done{text-align:center}
+.done .big-n{font-size:56px;font-weight:900;line-height:1;color:var(--b)}
+.miss{text-align:left;margin:14px 0 0;padding:0;list-style:none;border-top:2px solid var(--line)}
+.miss li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.miss b{color:var(--red)}
+.tiny{font-size:13px;color:var(--mut);text-align:center;margin-top:14px}
+@keyframes pop{0%{transform:scale(.97);opacity:.4}100%{transform:none;opacity:1}}
+.card.anim{animation:pop .22s ease-out}
+</style>
+  <div class="bar"><div class="prog"><i id="prog"></i></div><span class="score" id="score"></span></div>
+  <div id="stage"></div>
+  <p class="tiny">Groß-/Kleinschreibung, Artikel und Klammern zählen nicht. Bei mehreren Bedeutungen reicht eine.</p>
+</main>
+
+<style>
+#list{display:none}
+.search{margin:16px 0 8px}
+.pg{margin:18px 0 6px;font-size:13px;font-weight:900;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+td:first-child{background:var(--yl);width:46%;font-weight:700}
+td:last-child{background:var(--bl)}
+tr:last-child td{border-bottom:0}
+.flag{color:var(--red);font-weight:900;font-size:13px;margin-left:4px;white-space:nowrap}
+</style>
+<section class="wrap" id="list">
+  <input class="inp search" id="q" type="search" placeholder="Suchen, Englisch oder Deutsch" autocomplete="off">
+  <div id="tbl"></div>
+</section>
+
+<script>
+{
+const V=[
+// S. 26
+["TV","der Fernseher",26],["(to) watch TV","fernsehen",26],["guys (plural)","Leute",26],["photo","das Foto",26],["young","jung",26],["That's me.","Das bin ich.",26],["really","wirklich",26],["next to","neben",26],["dead","tot",26],["guitar","die Gitarre",26],["late","spät",26],["compliment","das Kompliment",26],["shelf, shelves","das Regal",26],["lamp","die Lampe",26],["toilet","die Toilette",26],["bath","das Bad",26],["bathroom","das Badezimmer",26],["armchair","der Sessel",26],["cupboard","der Schrank",26],["sink","das Spülbecken",26],
+// S. 27
+["living room","das Wohnzimmer",27],["sofa","das Sofa",27],["table","der Tisch",27],["clock","die Uhr",27,"Wand-, Stand-, Turmuhr"],["window","das Fenster",27],["wall","die Mauer, die Wand",27],["drawing","die Zeichnung",27],["chant","der Sprechchor",27],["rule","die Regel, die Vorschrift",27],["(to) describe sth. (to sb.)","(jdm.) etwas beschreiben",27],["area","das Gebiet, die Gegend",27],["(to) make","bilden, machen",27],["(to) do","machen, tun",27],["(to) visit","besuchen",27],["culture","die Kultur",27],["guest","der Gast",27],["easy","einfach, leicht",27],["flat","die Wohnung",27],["furniture","die Möbel",27],
+// S. 28
+["important","wichtig",28],["another","ein(e) andere(r, s)",28],["joke","der Witz",28],["(to) play","spielen",28],["funny","witzig, komisch",28],["You're right.","Du hast recht.",28],["You're wrong.","Du hast unrecht.",28],["I can't","Ich kann nicht",28],["(to) play the guitar","Gitarre spielen",28],["amazing","erstaunlich",28],["bad","schlecht, schlimm",28],["dinner","das Abendessen",28],["time","die Zeit",28],
+// S. 29
+["soon","bald",29],["(to) open","öffnen, aufmachen",29],["open","offen",29],["(to) stay","bleiben",29],["idea","die Idee",29],["many","viele",29],["(to) remember sth.","sich (an etwas) erinnern",29],["all","alles",29],["face","das Gesicht",29],["friendly","freundlich",29],["my best friend","mein bester Freund / meine beste Freundin",29],["a bit","ein bisschen",29],["mean","gemein",29],["(to) laugh","lachen",29],["false","falsch",29],["true","richtig, wahr",29],["line","die Zeile",29],["character","der Charakter, die Figur, der Mensch",29],["already","schon, bereits",29],["story","die Geschichte",29],
+// S. 30
+["kid","das Kind",30],["her","sie, ihr",30],["life skills","die Lebenskompetenzen",30],["(to) make friends","Freunde finden",30],["(to) ask","fragen",30],["(to) ask sb. a question","jemandem eine Frage stellen",30],["Have a go!","Versuch's mal!",30],["high","hoch",30],["(to) put","legen, stellen",30],["to","um, zu",30,"z. B. to learn = um zu lernen"],["to","bis",30,"from zero to twenty"],["zero","null",30],["sixteen","sechzehn",30],["twenty","zwanzig",30],["fifteen","fünfzehn",30],["eighteen","achtzehn",30],["fourteen","vierzehn",30],
+// S. 31
+["eighty","achtzig",31],["ninety","neunzig",31],["one hundred","hundert",31],["thirty","dreißig",31],["forty","vierzig",31],["address","die Adresse",31],["player","der Spieler / die Spielerin",31],["talk","der Vortrag, die Rede",31],["the gist","das Wesentliche",31],["detail","das Detail",31],["partner","der Partner",31],["stepsister","die Stiefschwester",31],["the main topic","das Hauptthema",31],["(to) be good at ...","gut sein in ...",31],["first","als Erstes",31],["speaker","der Sprecher / die Sprecherin",31],["4 pm","4 Uhr nachmittags",31],["4 am","4 Uhr morgens",31],["robot","der Roboter",31],["Good night!","Gute Nacht!",31],
+// S. 32
+["complete","komplett",32],["dark","dunkel",32],["box","die Box",32],["scared","verängstigt",32],["well","nun, also",32],["(to) answer","antworten",32],["It's magic.","Es ist Magie.",32],["ready","bereit, fertig",32],["(to) tell sb. about sth.","jdm. von etwas erzählen",32],["(to) take","nehmen, bringen",32],["back","zurück",32],["around","um",32],["just","nur, bloß",32],["silly","albern, blöd",32],["toy","das Spielzeug",32]
+].map((v,i)=>({id:i,en:v[0],de:v[1],p:v[2],h:v[3]||""}));
+const PAGES=[26,27,28,29,30,31,32];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let miss=store.get("vt-miss",{}); // id -> Anzahl Fehler
+let S=store.get("vt-set",{pages:PAGES.slice(),only:false,dir:"en",mode:"type"});
+let deck=[],idx=0,ok=0,no=0,wrongList=[],locked=false;
+
+// ---------- Auswahl ----------
+function renderSetup(){
+  const nMiss=V.filter(v=>miss[v.id]).length;
+  $("#pages").innerHTML=`<button class="chip" data-p="all" aria-pressed="${!S.only&&S.pages.length===PAGES.length}">Alle</button>`+
+    PAGES.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${!S.only&&S.pages.includes(p)}">S. ${p}</button>`).join("")+
+    `<button class="chip" data-p="miss" aria-pressed="${S.only}" ${nMiss?"":"disabled style='opacity:.45'"}>Fehler (${nMiss})</button>`;
+  for(const id of ["dir","mode"])for(const b of document.querySelectorAll(`#${id} button`))b.setAttribute("aria-pressed",b.dataset.v===S[id]);
+}
+$("#pages").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;
+  if(p==="all"){S.pages=PAGES.slice();S.only=false}
+  else if(p==="miss"){S.only=!S.only}
+  else{const n=+p;if(S.only){S.only=false;S.pages=[n]}else{S.pages=S.pages.includes(n)?S.pages.filter(x=>x!==n):[...S.pages,n].sort();if(!S.pages.length)S.pages=[n]}}
+  save();start();
+});
+for(const id of ["dir","mode"])$("#"+id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[id]=b.dataset.v;save();start()});
+function save(){store.set("vt-set",S);renderSetup()}
+
+// ---------- Prüfen ----------
+const norm=s=>s.toLowerCase().replace(/ß/g,"ss").replace(/ae/g,"ä").replace(/oe/g,"ö").replace(/ue/g,"ü")
+  .replace(/\([^)]*\)/g," ").replace(/\b(sth|sb|jdm|jmd|jemandem|jemanden|etwas)\b\.?/g," ")
+  .replace(/^\s*(to|der|die|das|den|dem|ein|eine|the|a|an)\s+/,"").replace(/[.!?,'’"…]/g,"").replace(/\s+/g," ").trim();
+const alts=s=>s.split(/\s*[,/]\s*/).map(norm).filter(Boolean);
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+function check(input,target){
+  const u=norm(input);if(!u)return"no";
+  const A=[norm(target),...alts(target)];
+  // auch ohne Klammern-Entfernung vergleichen, z. B. "an etwas erinnern"
+  if(A.includes(u)||A.includes(norm(input.replace(/[()]/g,""))))return"ok";
+  if(A.some(a=>a.length>4&&lev(a,u)<=1))return"near";
+  return"no";
+}
+
+// ---------- Ablauf ----------
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(){return S.only?V.filter(v=>miss[v.id]):V.filter(v=>S.pages.includes(v.p))}
+function start(){deck=shuffle(pool().slice());idx=0;ok=0;no=0;wrongList=[];show()}
+const ask=v=>S.dir==="en"?v.en:v.de, sol=v=>S.dir==="en"?v.de:v.en;
+function bar(){$("#prog").style.width=(deck.length?idx/deck.length*100:0)+"%";$("#score").innerHTML=`${Math.min(idx+1,deck.length)}/${deck.length} · <span class="ok">✓ ${ok}</span> <span class="no">✗ ${no}</span>`}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\((to|plural)\)/g,"").replace(/sth\./g,"something").replace(/sb\./g,"somebody"));u.lang="en-GB";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function cardHTML(v,reveal){
+  const en=S.dir==="en";
+  return `<div class="card anim"><button class="say" id="say" aria-label="Englisch vorlesen">🔊</button>
+    <div class="side">${en?"Englisch":"Deutsch"} · S. ${v.p}</div>
+    <div class="q">${esc(ask(v))}</div>
+    <div class="hint">${v.h?esc(v.h):""}</div>
+    ${reveal?`<div class="ans"><small>${en?"Deutsch":"Englisch"}</small>${esc(sol(v))}</div>`:""}</div>`;
+}
+function show(){
+  locked=false;bar();
+  if(!deck.length){$("#stage").innerHTML=`<div class="card"><div class="q" style="font-size:24px">Keine Vokabeln ausgewählt.</div></div>`;return}
+  if(idx>=deck.length)return finish();
+  const v=deck[idx];
+  if(S.mode==="type"){
+    $("#stage").innerHTML=cardHTML(v,false)+`<form class="act" id="f"><input class="inp" id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Übersetzung eintippen"><div class="fb" id="fb"></div><div class="two"><button type="button" id="skip">Weiß nicht</button><button class="big" id="go">Prüfen</button></div></form>`;
+    const inp=$("#in");setTimeout(()=>inp.focus(),50);
+    $("#f").addEventListener("submit",e=>{e.preventDefault();if(locked){next();return}grade(check(inp.value,sol(v)),v)});
+    $("#skip").addEventListener("click",()=>{if(locked)next();else grade("no",v)});
+  }else if(S.mode==="mc"){
+    const others=shuffle(V.filter(x=>x.id!==v.id&&sol(x)!==sol(v))).slice(0,3);
+    const opts=shuffle([v,...others]);
+    $("#stage").innerHTML=cardHTML(v,false)+`<div class="act">${opts.map(o=>`<button class="opt" data-id="${o.id}">${esc(sol(o))}</button>`).join("")}<div class="fb" id="fb"></div></div>`;
+    for(const b of document.querySelectorAll(".opt"))b.addEventListener("click",()=>{
+      if(locked)return;const r=+b.dataset.id===v.id;
+      b.classList.add(r?"right":"wrong");if(!r)document.querySelector(`.opt[data-id="${v.id}"]`).classList.add("right");
+      grade(r?"ok":"no",v,true);
+    });
+  }else{
+    $("#stage").innerHTML=cardHTML(v,false)+`<div class="act"><button class="big" id="flip">Umdrehen</button></div>`;
+    $("#flip").addEventListener("click",()=>{
+      $("#stage").innerHTML=cardHTML(v,true)+`<div class="act two"><button class="nope" id="n">Wusste ich nicht</button><button class="yes" id="y">Gewusst</button></div>`;
+      bindSay(v);$("#y").addEventListener("click",()=>{tally(true,v);next()});$("#n").addEventListener("click",()=>{tally(false,v);next()});
+    });
+  }
+  bindSay(v);
+}
+function bindSay(v){const b=$("#say");if(b)b.addEventListener("click",()=>speak(v.en))}
+function tally(r,v){
+  if(r){ok++;if(miss[v.id]){miss[v.id]--;if(miss[v.id]<=0)delete miss[v.id]}}
+  else{no++;miss[v.id]=(miss[v.id]||0)+1;wrongList.push(v)}
+  store.set("vt-miss",miss);
+}
+function grade(res,v,auto){
+  locked=true;const fb=$("#fb");const right=res!=="no";tally(right,v);bar();
+  fb.className="fb "+res;
+  fb.innerHTML=res==="ok"?"Richtig!":res==="near"?`Fast! Richtig geschrieben: ${esc(sol(v))}`:`Lösung: ${esc(sol(v))}`;
+  if(S.dir==="en"||right)speak(v.en);
+  if(S.mode==="type"){$("#go").textContent="Weiter";$("#skip").textContent="Weiter";$("#in").readOnly=true;$("#go").focus()}
+  if(auto)setTimeout(next,right?900:2000);
+}
+function next(){idx++;show()}
+function finish(){
+  bar();renderSetup();const pct=Math.round(ok/deck.length*100);
+  $("#stage").innerHTML=`<div class="card done anim"><div class="big-n">${pct}%</div><div class="q" style="font-size:24px">${pct>=90?"Super gemacht!":pct>=70?"Gut gemacht!":"Weiter üben!"}</div><div class="hint">${ok} von ${deck.length} richtig</div>
+    ${wrongList.length?`<ul class="miss">${wrongList.map(v=>`<li><span>${esc(v.en)}</span><b>${esc(v.de)}</b></li>`).join("")}</ul>`:""}</div>
+    <div class="act ${wrongList.length?"two":""}">${wrongList.length?`<button id="rw">Nur Fehler üben</button>`:""}<button class="big" id="again">Nochmal</button></div>`;
+  $("#again").addEventListener("click",start);
+  if(wrongList.length)$("#rw").addEventListener("click",()=>{deck=shuffle(wrongList.slice());idx=0;ok=0;no=0;wrongList=[];show()});
+}
+
+// ---------- Liste ----------
+function renderList(){
+  const q=norm($("#q").value||"");
+  const L=V.filter(v=>!q||norm(v.en).includes(q)||norm(v.de).includes(q)||v.en.toLowerCase().includes(q)||v.de.toLowerCase().includes(q));
+  $("#tbl").innerHTML=PAGES.map(p=>{const r=L.filter(v=>v.p===p);if(!r.length)return"";
+    return `<div class="pg">Seite ${p} · ${r.length} Vokabeln</div><table>${r.map(v=>`<tr><td>${esc(v.en)}${miss[v.id]?`<span class="flag">✗${miss[v.id]}</span>`:""}</td><td>${esc(v.de)}${v.h?`<br><small style="color:var(--mut)">${esc(v.h)}</small>`:""}</td></tr>`).join("")}</table>`}).join("")||`<p class="hint">Nichts gefunden.</p>`;
+}
+$("#q").addEventListener("input",renderList);
+function tab(t){$("#tLearn").setAttribute("aria-pressed",t==="learn");$("#tList").setAttribute("aria-pressed",t==="list");$("#learn").style.display=t==="learn"?"":"none";$("#list").style.display=t==="list"?"block":"none";if(t==="list")renderList();else renderSetup()}
+$("#tLearn").addEventListener("click",()=>tab("learn"));$("#tList").addEventListener("click",()=>tab("list"));
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&locked&&S.mode==="type"&&document.activeElement.id!=="in"){e.preventDefault();next()}});
+
+if(S.only&&!V.some(v=>miss[v.id]))S.only=false;
+renderSetup();start();
+}
+</script>
+</body>
+</html>

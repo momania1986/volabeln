@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musik-Trainer Klasse 5</title>
+<meta name="claude:search" content="Interaktive Lern-App für eine Musik-Klassenarbeit in Klasse 5: Notennamen im Violin- und Bassschlüssel, Notenwerte, Takt und Rhythmus, Schlagzeug, Stimme und ein Steckbrief zu Mozart. Man übt mit Quizfragen, Lückentexten, Noten antippen, Taktstriche setzen, Takte bauen, Schlüssel nachmalen und einer Probearbeit. Weiße Oberfläche mit Orange und Petrol, große Tipp-Flächen fürs Tablet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1c2733;--soft:#5b6b7a;--card:#f2f6f9;--line:#d6dfe7;--acc:#ff7a1a;--acc2:#fff0e4;--sup:#0f7f81;--sup2:#e2f4f4;--ok:#178a4a;--okb:#e3f6eb;--bad:#cc3030;--badb:#fde7e7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13202b;--ink:#eef3f7;--soft:#a9b8c6;--card:#1d2c3a;--line:#334759;--acc2:#3a2a1c;--sup:#3cc0c2;--sup2:#16383c;--ok:#4fd18a;--okb:#173a28;--bad:#ff7b7b;--badb:#3d1d1f}}
+:root[data-theme=dark]{--bg:#13202b;--ink:#eef3f7;--soft:#a9b8c6;--card:#1d2c3a;--line:#334759;--acc2:#3a2a1c;--sup:#3cc0c2;--sup2:#16383c;--ok:#4fd18a;--okb:#173a28;--bad:#ff7b7b;--badb:#3d1d1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .4em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg.staff,svg.rh{color:var(--ink);display:block}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#1a1108}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,5vw,40px);margin:0;flex:1 1 260px}
+header button{background:#1a1108;color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;min-height:44px}
+#back{display:none}
+.exam{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.exam input{font:inherit;font-size:16px;border-radius:10px;border:2px solid #1a1108;padding:6px 8px;background:#fff;color:#1a1108;min-height:40px}
+</style>
+<header><div class="wrap">
+<button id="back" aria-label="Zurück zur Startseite">← Start</button>
+<h1>Mein Musik-Trainer</h1>
+<label class="exam">Arbeit am <input type="date" id="examDate"></label>
+</div></header>
+
+<style>
+main{padding:22px 0 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:26px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p{color:var(--soft);margin:.3em 0}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(30px,6vw,48px);color:var(--acc);line-height:1}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.stats b{display:block;font-family:Fredoka,sans-serif;font-size:30px;color:var(--sup);line-height:1.1}
+.stats span{font-size:14px;color:var(--soft)}
+.heroArt{background:var(--sup2);border-radius:22px;padding:14px}
+.plan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 28px}
+@media(max-width:640px){.plan{grid-template-columns:minmax(0,1fr)}}
+.day{border:2px solid var(--line);border-radius:16px;padding:10px 12px;font-size:15px}
+.day b{display:block;font-family:Fredoka,sans-serif;font-size:17px}
+.day.done{border-color:var(--ok);background:var(--okb)}
+.day.done b::after{content:" ✓";color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tile{background:var(--card);border-radius:20px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;border:2px solid transparent;transition:transform .12s}
+.tile:hover{border-color:var(--acc)}.tile:active{transform:scale(.98)}
+.tile h3{font-size:22px;margin:0}
+.tile p{margin:0;color:var(--soft);font-size:15px;flex:1}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sup);border-radius:9px}
+.tile.special{background:var(--acc2)}
+.tile.special .bar i{background:var(--acc)}
+.sect{font-family:Fredoka,sans-serif;font-size:24px;margin:28px 0 12px}
+</style>
+<main><div class="wrap" id="app">
+<p>Lade den Trainer …</p>
+</div></main>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.tabs button{background:var(--card);border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px;border:2px solid transparent}
+.tabs button.on{border-color:var(--acc);background:var(--acc2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.lc{background:var(--card);border-radius:18px;padding:16px 18px}
+.lc h3{font-size:20px;color:var(--sup)}
+.lc p,.lc ul{margin:.35em 0}.lc ul{padding-left:1.2em}
+.lc.wide{grid-column:1/-1}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.exb{background:var(--sup);color:#fff;border-radius:18px;padding:16px;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.exb b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.exb span{font-size:14px;opacity:.9}
+.exb em{font-style:normal;font-size:13px;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 10px;align-self:flex-start}
+table.nt{border-collapse:collapse;width:100%;font-size:16px}
+.nt td,.nt th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.q{background:var(--card);border-radius:22px;padding:20px;max-width:760px;margin:0 auto}
+.qh{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft);margin-bottom:10px;font-weight:700}
+.prog{height:8px;background:var(--line);border-radius:9px;margin-bottom:16px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.qt{font-family:Fredoka,sans-serif;font-size:clamp(20px,3.6vw,26px);font-weight:500;margin-bottom:14px;line-height:1.25}
+.fig{background:var(--bg);border-radius:16px;padding:8px;margin-bottom:14px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.fig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:56px;font-weight:700;font-size:18px;text-align:center}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--bad);background:var(--badb)}
+.fb{margin-top:14px;border-radius:16px;padding:14px 16px;font-weight:600}
+.fb.ok{background:var(--okb);color:var(--ok)}.fb.bad{background:var(--badb);color:var(--bad)}
+.fb p{margin:.3em 0 0;color:var(--ink);font-weight:400}
+.go{background:var(--acc);color:#1a1108;font-weight:800;border-radius:999px;padding:12px 26px;min-height:48px;font-size:18px;margin-top:14px}
+.go2{background:var(--sup);color:#fff;font-weight:800;border-radius:999px;padding:12px 22px;min-height:48px;margin-top:14px;margin-right:8px}
+.ghost{border:2px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px;margin:4px 6px 0 0;background:var(--bg)}
+.gaptext{font-size:18px;line-height:2.3}
+.gap{display:inline-block;min-width:110px;border-bottom:3px solid var(--sup);padding:0 8px;margin:0 3px;font-weight:800;color:var(--sup);border-radius:6px 6px 0 0;line-height:1.5;text-align:center}
+.gap.act{background:var(--sup2);outline:2px dashed var(--sup)}
+.gap.ok{color:var(--ok);border-color:var(--ok)}.gap.bad{color:var(--bad);border-color:var(--bad)}
+.gap small{display:block;font-size:13px;color:var(--ok);line-height:1.2}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.olist{display:flex;flex-direction:column;gap:8px}
+.oi{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 14px;text-align:left;min-height:48px}
+.oi.used{opacity:.35}
+.oi b{color:var(--acc);margin-right:8px}
+.oi.ok{border-color:var(--ok)}.oi.bad{border-color:var(--bad)}
+.hint{font-size:14px;color:var(--soft);margin:6px 0}
+.sum{font-family:Fredoka,sans-serif;font-size:22px;margin:8px 0}
+.vals{display:flex;gap:8px;flex-wrap:wrap}
+.vals button{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 10px;min-height:56px;display:flex;align-items:center;gap:6px;font-weight:700}
+.end{text-align:center}
+.end .big{font-size:64px}
+.stars{font-size:44px;color:var(--acc);letter-spacing:6px}
+.flash{background:var(--bg);border:3px solid var(--sup);border-radius:22px;min-height:220px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;width:100%}
+.flash .f1{font-family:Fredoka,sans-serif;font-size:clamp(22px,4vw,30px)}
+.flash .f2{font-size:19px;margin-top:10px}
+.flash.back{background:var(--sup2)}
+.drum [data-p]{cursor:pointer}
+.drum [data-p].hl>*{stroke:var(--acc);stroke-width:4}
+.info{background:var(--acc2);border-radius:14px;padding:12px 14px;min-height:70px;margin-top:10px}
+.draw{position:relative;max-width:520px;margin:0 auto;background:#fff;border-radius:16px;touch-action:none}
+.draw svg{display:block;width:100%;height:auto;color:#1c2733}
+.draw canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+
+<script>
+{
+/* ---------- Grafik-Grundlagen ---------- */
+const CLEF={treble:'M20.191 93.208C20.135 92.731,20.191 92.703,20.444 92.45C24.824 88.378,28.138 83.24,28.138 77.034C28.138 73.524,27.155 70.042,25.498 67.627C24.881 66.729,23.842 65.606,23.392 65.606C22.831 65.606,21.567 66.644,20.781 67.543C17.776 70.856,16.794 75.911,16.794 80.123C16.794 82.454,17.102 85.093,17.383 86.75C17.468 87.227,17.496 87.311,17.018 87.733C11.178 92.534,5 98.319,5 106.49C5 113.51,9.802 120.193,19.714 120.193C20.641 120.193,21.708 120.109,22.522 119.94C22.943 119.856,23.027 119.828,23.112 120.305C23.589 123.029,24.207 126.539,24.207 128.449C24.207 134.43,20.163 135.16,17.776 135.16C15.586 135.16,14.547 134.514,14.547 133.98C14.547 133.7,14.912 133.587,15.839 133.278C17.102 132.913,18.535 131.846,18.535 129.488C18.535 127.269,17.131 125.36,14.66 125.36C11.964 125.36,10.335 127.522,10.335 130.021C10.335 132.632,11.908 136.62,18.029 136.62C20.725 136.62,25.976 135.384,25.976 128.533C25.976 126.202,25.246 122.383,24.824 119.856C24.74 119.379,24.768 119.435,25.33 119.182C29.43 117.554,32.125 114.128,32.125 109.551C32.125 104.384,28.334 99.807,22.382 99.807C21.343 99.807,21.343 99.807,21.202 99.077M24.01 71.867C25.33 71.867,26.425 72.962,26.425 75.181C26.425 79.674,22.578 83.324,19.405 86.104C19.124 86.357,18.956 86.3,18.872 85.767C18.703 84.728,18.619 83.352,18.619 82.06C18.619 75.742,21.539 71.867,24.01 71.867M19.602 99.414C19.714 100.172,19.714 100.144,18.984 100.369C15.446 101.576,13.115 104.777,13.115 108.231C13.115 111.853,15.025 114.437,17.776 115.391C18.113 115.504,18.591 115.616,18.872 115.616C19.18 115.616,19.349 115.419,19.349 115.167C19.349 114.886,19.04 114.774,18.759 114.661C17.046 113.931,15.839 112.19,15.839 110.337C15.839 108.006,17.411 106.293,19.882 105.591C20.528 105.423,20.612 105.479,20.697 105.928L22.718 117.975C22.803 118.424,22.747 118.424,22.157 118.536C21.511 118.649,20.697 118.733,19.882 118.733C12.806 118.733,8.229 114.802,8.229 109.186C8.229 106.799,8.65 103.598,11.992 99.807C14.435 97.111,16.288 95.595,18.17 94.079C18.591 93.742,18.675 93.798,18.759 94.219M22.382 105.844C22.297 105.339,22.353 105.226,22.831 105.283C26.116 105.563,28.812 108.315,28.812 111.853C28.812 114.409,27.267 116.458,25.021 117.61C24.544 117.834,24.459 117.834,24.375 117.357',bass:'M15.193 79.414C8.145 79.414,5 84.552,5 88.428C5 91.657,6.685 94.437,9.97 94.437C12.525 94.437,14.266 92.668,14.266 90.168C14.266 87.585,12.357 85.956,10.391 85.956C9.296 85.956,8.875 86.237,8.37 86.237C7.836 86.237,7.696 85.928,7.696 85.507C7.696 83.907,10.139 80.93,14.266 80.93C18.535 80.93,20.416 85.142,20.416 91.488C20.416 102.776,14.828 109.094,5.393 114.458C5.028 114.654,4.803 114.879,4.803 115.188C4.803 115.44,4.972 115.665,5.337 115.665C5.534 115.665,5.758 115.609,6.011 115.469C15.951 110.611,26.481 103.422,26.481 91.123C26.481 84.103,22.185 79.414,15.193 79.414M30.44 82.727C29.177 82.727,28.222 83.682,28.222 84.946C28.222 86.209,29.177 87.164,30.44 87.164C31.676 87.164,32.659 86.209,32.659 84.946C32.659 83.682,31.676 82.727,30.44 82.727M30.469 92.864C29.233 92.864,28.278 93.791,28.278 95.054C28.278 96.318,29.233 97.245,30.469 97.245C31.732 97.245,32.659 96.318,32.659 95.054C32.659 93.791,31.732 92.864,30.469 92.864'};
+const L=['C','D','E','F','G','A','H'];
+const SUP=['','','¹','²','³','⁴'];
+const BASE={treble:16,bass:4};
+const RANGE={treble:[14,28],bass:[0,16]};
+const nm=d=>{const o=Math.floor(d/7),l=L[d%7];return o===0?l:o===1?l.toLowerCase():l.toLowerCase()+SUP[o]};
+const yOf=(c,d)=>120-(d-BASE[c])*5;
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function noteHead(x,y,c,d,col){
+  let s='';const p=d-BASE[c];
+  for(let q=-2;q>=p;q-=2)s+=`<line x1="${x-12}" x2="${x+12}" y1="${120-q*5}" y2="${120-q*5}" stroke="currentColor" stroke-width="1.4"/>`;
+  for(let q=10;q<=p;q+=2)s+=`<line x1="${x-12}" x2="${x+12}" y1="${120-q*5}" y2="${120-q*5}" stroke="currentColor" stroke-width="1.4"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="7.2" ry="4.9" fill="none" stroke="${col||'currentColor'}" stroke-width="2.6" transform="rotate(-18 ${x} ${y})"/>`;
+  return s;
+}
+function staffSVG(c,notes,o={}){
+  const step=o.step||40,x0=o.x0||70;
+  const W=o.w||Math.max(150,x0+notes.length*step+10);
+  let s=`<svg class="staff" viewBox="0 ${o.top||45} ${W} ${o.h||(o.labels?125:110)}" width="${W*(o.scale||1.6)}" role="img" aria-label="Notensystem">`;
+  for(let i=0;i<5;i++)s+=`<line x1="2" x2="${W-3}" y1="${80+i*10}" y2="${80+i*10}" stroke="currentColor" stroke-width="1.1"/>`;
+  s+=`<path d="${CLEF[c]}" fill="currentColor" transform="translate(3,0)"/>`;
+  notes.forEach((d,i)=>{const x=x0+i*step,y=yOf(c,d);s+=noteHead(x,y,c,d,o.col&&o.col[i]);
+    if(o.labels)s+=`<text x="${x}" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="Nunito,sans-serif">${nm(d)}</text>`});
+  return s+(o.extra||'')+'</svg>';
+}
+/* Rhythmus-Noten auf einer Linie */
+function rhythmSVG(tok,o={}){
+  const Y=62,m=o.m||1;let x=o.ts?58:22,pos=0,s='',xs=[],beam=[];
+  const vals=tok.filter(t=>typeof t==='number');
+  let k=0;const marks=[];
+  tok.forEach((t,i)=>{
+    if(t==='|'){marks.push({bar:x});x+=16;pos=0;return}
+    if(t==='?'){marks.push({q:x});x+=44;pos+=o.qv||1;return}
+    const pair=t===.5&&Math.abs(pos%1)<1e-9&&tok[i+1]===.5;
+    marks.push({v:t,x,i,b:pair?'s':(beam[i]?'e':'')});
+    if(pair)beam[i+1]=1;
+    xs.push(x);x+=t>=4?58:t>=2?48:t>=1?40:34;pos+=t;k++;
+  });
+  const W=Math.max(o.minW||0,x+(o.end?24:10));
+  s+=`<line x1="4" x2="${W-4}" y1="${Y}" y2="${Y}" stroke="currentColor" stroke-width="1.4"/>`;
+  if(o.ts){const[a,b]=o.ts.split('/');s+=`<text x="26" y="${Y-4}" font-size="27" font-weight="800" text-anchor="middle" fill="currentColor" font-family="Fredoka,sans-serif">${a}</text><text x="26" y="${Y+24}" font-size="27" font-weight="800" text-anchor="middle" fill="currentColor" font-family="Fredoka,sans-serif">${b}</text>`}
+  let lastStart=null;
+  marks.forEach(mk=>{
+    if(mk.bar!=null){s+=`<line x1="${mk.bar}" x2="${mk.bar}" y1="${Y-22}" y2="${Y+22}" stroke="currentColor" stroke-width="2"/>`;return}
+    if(mk.q!=null){s+=`<rect x="${mk.q-4}" y="${Y-26}" width="34" height="40" rx="8" fill="none" stroke="#ff7a1a" stroke-width="2.5" stroke-dasharray="5 3"/><text x="${mk.q+13}" y="${Y+2}" text-anchor="middle" font-size="24" font-weight="800" fill="#ff7a1a">?</text>`;return}
+    s+=note(mk.x,Y,mk.v,mk.b);
+    if(mk.b==='s')lastStart=mk.x;
+    if(mk.b==='e'&&lastStart!=null){s+=`<rect x="${lastStart+5}" y="${Y-36}" width="${mk.x-lastStart+1.6}" height="6" fill="currentColor"/>`;lastStart=null}
+  });
+  if(o.end)s+=`<line x1="${W-14}" x2="${W-14}" y1="${Y-22}" y2="${Y+22}" stroke="currentColor" stroke-width="1.6"/><line x1="${W-8}" x2="${W-8}" y1="${Y-22}" y2="${Y+22}" stroke="currentColor" stroke-width="5"/>`;
+  return {svg:`<svg class="rh" viewBox="0 18 ${W} 76" width="${W*(o.scale||1.5)}" role="img" aria-label="Rhythmus">${s}${o.over||''}</svg>`,xs,W};
+}
+function note(x,Y,v,b){
+  const fill=v<=1?'currentColor':'none';
+  let s=`<ellipse cx="${x}" cy="${Y}" rx="${v>=4?8:6.8}" ry="5" fill="${fill}" stroke="currentColor" stroke-width="2.4" transform="rotate(-20 ${x} ${Y})"/>`;
+  if(v<4)s+=`<line x1="${x+6}" x2="${x+6}" y1="${Y-2}" y2="${Y-34}" stroke="currentColor" stroke-width="1.8"/>`;
+  if(v===.5&&!b)s+=`<path d="M${x+6} ${Y-34} c2 9 12 10 8 22" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
+  return s;
+}
+const VN={4:'Ganze Note',2:'Halbe Note',1:'Viertelnote',.5:'Achtelnote'};
+const VB={4:'4 Schläge',2:'2 Schläge',1:'1 Schlag',.5:'½ Schlag'};
+const icon=v=>`<svg viewBox="${v===.5?'-6':'-12'} 20 30 52" width="26" height="46" style="color:inherit">${note(0,62,v)}</svg>`;
+
+/* ---------- Speicher ---------- */
+const KEY='musiktrainer-v1';
+let ST={best:{},days:{},mist:[],exam:''};
+try{const r=localStorage.getItem(KEY);if(r)ST=Object.assign(ST,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+
+/* ---------- Audio ---------- */
+let AC=null;
+function play(d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const off=[0,2,4,5,7,9,11][d%7],m=36+12*Math.floor(d/7)+off,f=440*Math.pow(2,(m-69)/12);
+const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.35,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.2);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+1.3)}catch(e){}}
+
+/* ---------- Fragen-Generatoren ---------- */
+function mc(q,a,wrong,o={}){return Object.assign({k:'mc',q,a,opts:shuf([a,...wrong])},o)}
+const fixed=list=>list.map(x=>mc(x[0],x[1],x[2],{ex:x[3]}));
+
+function qNoteName(c){
+  const [lo,hi]=RANGE[c];const d=lo+rnd(hi-lo+1);
+  const cand=shuf([d+7,d-7,d+1,d-1,d+2,d-2].filter(x=>x>=0&&x<=30&&x!==d));
+  const w=[...new Set(cand.map(nm))].filter(n=>n!==nm(d)).slice(0,3);
+  return mc(`Wie heißt diese Note im ${c==='treble'?'Violinschlüssel':'Bassschlüssel'}?`,nm(d),w,{fig:{t:'staff',c,n:[d]},play:d,ex:`Das ist ${nm(d)}. ${expl(c,d)}`});
+}
+function expl(c,d){const p=d-BASE[c];
+  const where=p<0?(p%2===0?`${-p/2}. Hilfslinie unten`:(p===-1?'Zwischenraum unter der 1. Linie':`unter der ${(-p-1)/2}. Hilfslinie unten`)):p>8?(p%2===0?`${(p-8)/2}. Hilfslinie oben`:(p===9?'Zwischenraum über der 5. Linie':`über der ${(p-9)/2}. Hilfslinie oben`)):(p%2===0?`${p/2+1}. Linie von unten`:`${(p+1)/2}. Zwischenraum von unten`);
+  return `Sie steht auf/in: ${where}.`}
+function qPlace(c){const [lo,hi]=RANGE[c];const d=lo+rnd(hi-lo+1);return {k:'place',c,d,q:`Tippe ins Notensystem: Wo steht ${nm(d)}?`,ex:`${nm(d)}: ${expl(c,d)}`}}
+
+function measure(m){const out=[];let r=m;while(r>0){const ch=[];if(r>=4&&m===4)ch.push(4);if(r>=2)ch.push(2,2);if(r>=1)ch.push(1,1,'e');const v=pick(ch);if(v==='e'){out.push(.5,.5);r-=1}else{out.push(v);r-=v}}return out}
+function qBeats(){const v=pick([4,2,1,.5]);return mc('Wie lange dauert diese Note? (Viertel = 1 Schlag)',VB[v],Object.values(VB).filter(x=>x!==VB[v]).slice(0,3),{fig:{t:'icon',v},ex:`Das ist eine ${VN[v]}. Sie dauert ${VB[v]}.`})}
+function qName(){const v=pick([4,2,1,.5]);return mc('Wie heißt dieser Notenwert?',VN[v],Object.values(VN).filter(x=>x!==VN[v]),{fig:{t:'icon',v},ex:`${VN[v]}: ${v===4?'leerer Notenkopf ohne Hals':v===2?'leerer Notenkopf mit Hals':v===1?'ausgefüllter Kopf mit Hals':'ausgefüllter Kopf mit Hals und Fähnchen (oder Balken)'}.`})}
+const RIDDLES=[
+ ['Wie viele Viertelnoten passen in eine ganze Note?','4',['2','8','3'],'Ganze = 4 Viertel.'],
+ ['Wie viele Achtelnoten passen in eine ganze Note?','8',['4','6','16'],'Ganze = 2 Halbe = 4 Viertel = 8 Achtel.'],
+ ['Wie viele Achtel passen in eine halbe Note?','4',['2','8','3'],'Halbe = 2 Viertel = 4 Achtel.'],
+ ['Wie viele halbe Noten passen in eine ganze Note?','2',['4','3','8'],'Ganze = 2 Halbe.'],
+ ['Wie viele Achtel ergeben eine Viertelnote?','2',['4','1','3'],'2 Achtel = 1 Viertel.'],
+ ['Halbe + Viertel = ? Schläge','3',['4','2','5'],'2 + 1 = 3 Schläge. Passt genau in einen 3/4-Takt.'],
+ ['Viertel + Viertel = ?','eine Halbe',['eine Ganze','eine Achtel','drei Viertel'],'1 + 1 = 2 Schläge = eine halbe Note.'],
+ ['Halbe + Halbe = ?','eine Ganze',['eine Viertel','drei Viertel','zwei Ganze'],'2 + 2 = 4 Schläge = eine ganze Note.'],
+ ['Achtel + Achtel + Viertel = ? Schläge','2',['3','1','4'],'½ + ½ + 1 = 2 Schläge.'],
+ ['Die halbe Note dauert … so lange wie eine Viertelnote.','doppelt',['halb','viermal','dreimal'],'Halbe = 2 Viertel, also doppelt so lang.'],
+ ['Die halbe Note dauert … so lange wie eine Achtelnote.','viermal',['doppelt','achtmal','halb'],'Halbe = 4 Achtel.'],
+ ['Welche Note ist am längsten?','Ganze Note',['Halbe Note','Viertelnote','Achtelnote'],'Ganze Note = 4 Schläge.'],
+ ['Womit kann man Achtelnoten darstellen?','mit Fähnchen oder Balken',['nur mit Punkten','mit leerem Kopf','ohne Hals'],'Einzeln mit Fähnchen, zwei oder mehr zusammen mit Balken.'],
+ ['Was bedeutet die obere Zahl bei 3/4?','3 Schläge pro Takt',['3 Takte im Lied','3 Viertel Pause','Die 3. Note ist laut'],'Oben: wie viele Schläge. Unten: welcher Notenwert ist 1 Schlag (4 = Viertel).'],
+ ['Was bedeutet die untere Zahl bei 3/4?','Der Schlag ist eine Viertelnote',['Es gibt 4 Takte','4 Schläge pro Takt','Viermal wiederholen'],'Die 4 unten steht für die Viertelnote.'],
+ ['Wie viele Viertel passen in einen 3/4-Takt?','3',['4','2','6'],'3/4 = drei Viertelschläge.'],
+ ['Passt eine ganze Note in einen 3/4-Takt?','Nein, sie ist zu lang',['Ja, genau','Ja, mit einer Achtel','Nur am Anfang'],'Ganze = 4 Schläge, im 3/4-Takt ist nur Platz für 3.'],
+];
+function qRiddleMath(){const a=pick([2,1,.5,1,2]),b=pick([1,2,.5]),s=a+b;const opts=[s,s+1,s-.5,s+2].filter((x,i,ar)=>x>0&&ar.indexOf(x)===i).slice(0,4);while(opts.length<4)opts.push(opts[opts.length-1]+1);
+ const f=x=>String(x).replace('.5',',5').replace(/^0,5$/,'½');
+ return mc(`Noten-Mathe: ${VN[a]} + ${VN[b]} = ? Schläge`,f(s),opts.slice(1).map(f),{fig:{t:'icons',v:[a,b]},ex:`${f(a)} + ${f(b)} = ${f(s)} Schläge.`})}
+function qBars(){const m=pick([4,3,4]),k=3;let tok=[];for(let i=0;i<k;i++)tok=tok.concat(measure(m));return {k:'bars',m,tok,q:`Setze die Taktstriche (${m}/4-Takt). Tippe zwischen die Noten.`,ex:`Im ${m}/4-Takt kommt nach je ${m} Schlägen ein Taktstrich. Zähle mit: Viertel 1, Halbe 2, Ganze 4, zwei Achtel zusammen 1.`}}
+function qMissing(){const m=pick([4,3]);let tok=measure(m),tries=0;while(!tok.some(v=>v>=1)&&tries++<20)tok=measure(m);
+ const idx=shuf(tok.map((v,i)=>i)).find(i=>tok[i]>=1);const v=tok[idx];const t2=tok.slice();t2[idx]='?';
+ return mc(`Im ${m}/4-Takt fehlt ein Notenwert. Welcher gehört an das Fragezeichen?`,VN[v],Object.values(VN).filter(x=>x!==VN[v]).slice(0,3),{fig:{t:'rh',tok:t2,ts:m+'/4',qv:v},ex:`Es fehlen noch ${VB[v]}, also eine ${VN[v]}.`})}
+function qMeter(){const m=pick([2,3,4]);let tok=[];for(let i=0;i<2;i++){tok=tok.concat(measure(m===2?2:m));tok.push('|')}
+ return mc('Welche Taktart passt zu diesen Takten?',m+'/4',['2/4','3/4','4/4'].filter(x=>x!==m+'/4'),{fig:{t:'rh',tok},ex:`Jeder Takt hat ${m} Schläge, also ${m}/4.`})}
+function qBuild(){const m=pick([3,4,3]);return {k:'build',m,q:`Baue einen ${m}/4-Takt mit mindestens zwei verschiedenen Notenwerten (ohne Punkte).`,ex:`Ein ${m}/4-Takt braucht genau ${m} Schläge, z. B. ${m===3?'Halbe + Viertel':'Halbe + Viertel + 2 Achtel'}.`}}
+
+const NW_GAP={k:'gap',q:'Lückentext Notenwerte: Tippe auf eine Lücke, dann auf das passende Wort.',text:'Mithilfe von Notenwerten können wir {Rhythmen} notieren. Die {ganze Note} dauert vier Mal so lange wie eine Viertelnote. Die halbe Note dauert {doppelt} so lange wie eine Viertelnote und vier Mal so lange wie eine {Achtelnote}. Es passen {acht} Achtel in eine Ganze. Man kann Achtelnoten mit Fähnchen oder mit {Balken} darstellen.',bank:['Rhythmen','ganze Note','doppelt','Achtelnote','acht','Balken','oben','Notenwerte'],ex:'Merke: Ganze 4 Schläge, Halbe 2, Viertel 1, Achtel ½.'};
+const TAKT_GAP={k:'gap',q:'Grundschlag, Takt oder Rhythmus? Fülle die Lücken.',text:'Der {Grundschlag} ist der gleichmäßige Puls der Musik, wie ein Herzschlag. Der {Takt} fasst die Grundschläge zu Gruppen zusammen, zum Beispiel immer 3 oder 4. Der erste Schlag im Takt ist {betont}. Die Gruppen werden durch {Taktstriche} getrennt. Der {Rhythmus} ist die Folge von langen und kurzen Tönen.',bank:['Grundschlag','Takt','Rhythmus','betont','Taktstriche','Melodie','leise'],ex:'Cassandra und Levin liegen beide falsch: Grundschlag, Takt und Rhythmus sind drei verschiedene Dinge.'};
+const TAKT_MC=[
+ ['Cassandra sagt: Der Grundschlag ist dasselbe wie der Takt. Stimmt das?','Nein. Der Takt teilt den Grundschlag in Gruppen ein.',['Ja, das ist dasselbe','Nein, der Takt ist die Melodie','Ja, aber nur im 4/4-Takt'],'Grundschlag = gleichmäßiger Puls. Takt = Gruppen von Schlägen mit Betonung auf der 1.'],
+ ['Levin sagt: Der Takt ist ein anderes Wort für Rhythmus. Stimmt das?','Nein. Rhythmus ist die Folge langer und kurzer Töne.',['Ja, genau','Ja, aber nur beim Schlagzeug','Nein, Rhythmus ist die Lautstärke'],'Der Rhythmus entsteht durch verschiedene Notenwerte. Der Takt ordnet die Schläge.'],
+ ['Was ist der Grundschlag?','Der gleichmäßige Puls, wie ein Herzschlag',['Der lauteste Ton','Die erste Note eines Liedes','Ein Schlag auf die Trommel'],'Zum Grundschlag kann man gleichmäßig klatschen oder gehen.'],
+ ['Welcher Schlag im Takt wird betont?','Der erste',['Der letzte','Der zweite','Keiner'],'Im 3/4-Takt: EINS zwei drei, EINS zwei drei.'],
+ ['Wo setzt man einen Taktstrich?','Wenn ein Takt voll ist',['Nach jeder Note','Nur am Ende des Liedes','Vor jeder Halben'],'Im 4/4-Takt nach 4 Schlägen, im 3/4-Takt nach 3 Schlägen.'],
+];
+
+const NOTE_MC=[
+ ['Wie heißt in Deutschland der Ton zwischen A und C?','H',['B','D','G'],'Deutsche Tonleiter: C D E F G A H C.'],
+ ['Wie schreibt man Töne der großen Oktave?','Mit Großbuchstaben, z. B. C',['Mit kleinen Buchstaben','Mit einem Strich oben','Mit Zahlen'],'Große Oktave: C D E F G A H. Kleine Oktave: c d e f g a h.'],
+ ['Was bedeutet die kleine 1 bei c¹?','eingestrichene Oktave',['erste Note im Lied','ein Schlag lang','große Oktave'],'c¹ heißt „eingestrichenes c“. Danach kommen c², c³.'],
+ ['Welche Oktave kommt nach der kleinen Oktave (c bis h)?','die eingestrichene (c¹ bis h¹)',['die große (C bis H)','die zweigestrichene','gar keine'],'Reihenfolge von tief nach hoch: groß, klein, eingestrichen, zweigestrichen, dreigestrichen.'],
+ ['Wo steht c¹ im Violinschlüssel?','auf der 1. Hilfslinie unten',['auf der 1. Linie','im 3. Zwischenraum','auf der 5. Linie'],'c¹ ist das „mittlere C“.'],
+ ['Wo steht c¹ im Bassschlüssel?','auf der 1. Hilfslinie oben',['auf der 1. Hilfslinie unten','auf der 3. Linie','im 2. Zwischenraum'],'Das mittlere C liegt genau zwischen beiden Schlüsseln.'],
+ ['Wo steht das große C im Bassschlüssel?','auf der 2. Hilfslinie unten',['auf der 1. Linie','auf der 1. Hilfslinie oben','im 1. Zwischenraum'],'Ganz tief: zwei Hilfslinien unter dem System.'],
+];
+const CLEF_MC=[
+ ['Wie heißt der Violinschlüssel noch?','G-Schlüssel',['F-Schlüssel','C-Schlüssel','Bass-Schlüssel'],'Er kringelt sich um die g¹-Linie (2. Linie von unten).'],
+ ['Wie heißt der Bassschlüssel noch?','F-Schlüssel',['G-Schlüssel','C-Schlüssel','Tief-Schlüssel'],'Seine zwei Punkte umschließen die f-Linie (4. Linie von unten).'],
+ ['Um welche Linie kringelt sich der Violinschlüssel?','2. Linie von unten (g¹)',['1. Linie','3. Linie','4. Linie von unten'],'Auf dieser Linie steht das g¹. Darum G-Schlüssel.'],
+ ['Wo liegen die zwei Punkte des Bassschlüssels?','über und unter der 4. Linie (kleines f)',['um die 2. Linie','auf der 1. Linie','unter dem System'],'Der Bassschlüssel beginnt mit einem dicken Punkt auf der 4. Linie.'],
+ ['Welcher Schlüssel ist für hohe Töne?','Violinschlüssel',['Bassschlüssel','Beide gleich','Keiner'],'Geige, Flöte, Sopran, rechte Hand am Klavier.'],
+ ['Welches Instrument liest im Bassschlüssel?','Cello',['Geige','Querflöte','Blockflöte'],'Bassschlüssel: tiefe Instrumente wie Cello, Kontrabass, Tuba, Fagott, linke Hand am Klavier.'],
+ ['Wie viele Linien hat ein Notensystem?','5',['4','6','7'],'Fünf Linien und vier Zwischenräume, gezählt von unten.'],
+ ['Was sind Hilfslinien?','Kurze Linien für Töne über oder unter dem System',['Linien am Ende des Liedes','Taktstriche','Linien für Pausen'],'Damit kann man sehr tiefe oder hohe Töne aufschreiben.'],
+];
+const clefPic=c=>({t:'clefpic',c});
+function qClefPic(){const c=pick(['treble','bass']);return mc('Welcher Schlüssel ist das?',c==='treble'?'Violinschlüssel':'Bassschlüssel',[c==='treble'?'Bassschlüssel':'Violinschlüssel','Taktart','Pause'],{fig:clefPic(c),ex:c==='treble'?'Violinschlüssel = G-Schlüssel, Kringel um die 2. Linie.':'Bassschlüssel = F-Schlüssel, Punkte um die 4. Linie.'})}
+
+/* Schlagzeug */
+const PARTS={bass:['Bassdrum','Die große Trommel. Tiefster Klang. Wird mit dem rechten Fuß über die Fußmaschine gespielt.'],snare:['Snare Drum','Kleine Trommel zwischen den Knien. Unten liegt der Schnarrteppich aus Metallspiralen, darum klingt sie scharf.'],tom1:['Hänge-Tom','Hängt über der Bassdrum. Hoher Tom-Klang.'],tom2:['Hänge-Tom','Hängt über der Bassdrum. Etwas tiefer als der erste Tom.'],floor:['Stand-Tom','Auch Floor-Tom. Steht auf eigenen Beinen rechts vom Hocker. Tiefer Klang.'],hihat:['Hi-Hat','Zwei Becken übereinander. Mit dem linken Fuß werden sie über ein Pedal geöffnet und geschlossen.'],crash:['Crash-Becken','Für laute, kurze Akzente. „Crash“ heißt Krach.'],ride:['Ride-Becken','Großes Becken für gleichmäßige Rhythmen. „Ride“ heißt reiten.'],pedal:['Fußmaschine','Pedal mit Schlägel. Damit spielt der rechte Fuß die Bassdrum.'],stool:['Hocker','Darauf sitzt der Schlagzeuger, mitten im Set.']};
+function qDrum(){const p=pick(['bass','snare','tom1','floor','hihat','crash','ride','pedal']);return {k:'drum',p,q:`Tippe auf: ${PARTS[p][0]}`,ex:PARTS[p][1]}}
+const DRUM_GAP={k:'gap',q:'Lückentext Schlagzeug: Tippe auf eine Lücke, dann auf das Wort.',text:'Die {Trommeln} bilden die Grundlage des Schlagzeugs. Zum Anschlagen der Trommeln und Becken braucht man {Sticks|Besen} und {Besen|Sticks}. Der Schlagzeuger sitzt auf einem {Hocker}. Mit dem Fuß bedient er die {Bassdrum} und die {Hi-Hat}-Maschine. Bei den {Becken} gibt es drei Grundtypen: 1. Die {Hi-Hat} 2. Das {Crash}-Becken 3. Das {Ride}-Becken.',bank:['Trommeln','Sticks','Besen','Hocker','Bassdrum','Hi-Hat','Becken','Crash','Ride','Snare Drum','Stuhl'],ex:'Die Füße spielen Bassdrum (rechts) und Hi-Hat (links). Die drei Becken: Hi-Hat, Crash, Ride.'};
+const DRUM_MC=[
+ ['Welche Teile spielt der Schlagzeuger mit den Füßen?','Bassdrum und Hi-Hat',['Snare und Crash','Toms und Ride','Nur die Snare'],'Rechter Fuß: Bassdrum. Linker Fuß: Hi-Hat.'],
+ ['Was liegt unter dem Fell der Snare Drum?','der Schnarrteppich',['ein Becken','ein Mikrofon','Sand'],'Die Metallspiralen schnarren mit, daher der Name.'],
+ ['Welches Becken nimmt man für einen lauten, kurzen Akzent?','Crash-Becken',['Ride-Becken','Hi-Hat','Bassdrum'],'„Crash“ = Krach.'],
+ ['Welches Becken nimmt man für gleichmäßige Rhythmen?','Ride-Becken',['Crash-Becken','Snare Drum','Stand-Tom'],'„Ride“ = reiten, gleichmäßig wie ein Pferd.'],
+ ['Worauf sitzt der Schlagzeuger?','auf einem Hocker',['auf der Bassdrum','auf einem Sessel','er steht'],'Der Hocker steht mitten im Set hinter der Bassdrum.'],
+ ['Womit schlägt man auf Trommeln und Becken?','mit Sticks oder Besen',['mit der Faust','mit einem Bogen','mit Plektrum'],'Sticks sind Holzstöcke. Besen machen einen weichen, wischenden Klang.'],
+ ['Welche Trommel ist die größte und tiefste?','Bassdrum',['Snare Drum','Hänge-Tom','Hi-Hat'],'Sie liegt vorne in der Mitte auf dem Boden.'],
+ ['Woraus besteht die Hi-Hat?','aus zwei Becken übereinander',['aus zwei Trommeln','aus einem Becken und einer Trommel','aus Metallspiralen'],'Mit dem Pedal klappen die Becken zusammen.'],
+ ['Wo steht die Snare Drum?','vor dem Hocker zwischen den Knien',['ganz rechts auf dem Boden','über der Bassdrum','hinter dem Hocker'],'Sie wird am meisten gespielt, darum direkt vor dem Körper.'],
+ ['Wo sind die Hänge-Toms befestigt?','über der Bassdrum',['unter dem Hocker','an der Hi-Hat','am Ride-Becken'],'Der Stand-Tom steht dagegen rechts auf eigenen Beinen.'],
+ ['Welche drei Grundtypen von Becken gibt es?','Hi-Hat, Crash, Ride',['Snare, Tom, Bass','Crash, Snare, Hocker','Sticks, Besen, Schlägel'],'Die Trommeln sind Bassdrum, Snare und Toms.'],
+];
+const DRUM_ORDER={k:'order',q:'Zusammenbau: Tippe die Schritte in einer sinnvollen Reihenfolge an.',items:['Bassdrum in die Mitte stellen','Fußmaschine an der Bassdrum festschrauben','Hocker hinter die Bassdrum stellen','Snare Drum zwischen die Knie stellen','Hi-Hat links neben die Snare stellen','Hänge-Toms auf der Bassdrum befestigen','Stand-Tom rechts neben den Hocker stellen','Crash- und Ride-Becken aufbauen'],ex:'Erst die Bassdrum als Mitte, dann alles drumherum. Die Becken kommen zuletzt nach oben.'};
+
+/* Stimme */
+const VOICE_GAP={k:'gap',q:'Die Tonerzeugung: Fülle die Lücken.',text:'Der Druck des Atems versetzt die {Stimmbänder|Stimmlippen} in Schwingungen. Die {Stimmritze} öffnet und schließt sich dabei, so dass Schallwellen entstehen. Die im Mund- und Rachenraum vorhandene {Luft} wird dadurch ebenfalls zum Schwingen gebracht. Hals, Rachen und Mundraum bilden den {Resonanzraum}.',bank:['Stimmbänder','Stimmritze','Luft','Resonanzraum','Zunge','Speiseröhre','Lunge'],ex:'Stimmbänder = Stimmlippen. Der Resonanzraum macht den Ton lauter und gibt ihm seinen Klang.'};
+const VOICE_MC=[
+ ['Wo entsteht der Ton beim Singen?','an den Stimmbändern im Kehlkopf',['in der Lunge','in der Nasenhöhle','an der Zunge'],'Die Luft aus der Lunge bringt die Stimmbänder zum Schwingen.'],
+ ['Welches Rohr bringt die Atemluft zur Lunge?','Luftröhre',['Speiseröhre','Nasenhöhle','Mundhöhle'],'Die Luftröhre liegt vorne im Hals.'],
+ ['Welches Rohr bringt das Essen in den Magen?','Speiseröhre',['Luftröhre','Stimmritze','Kehlkopf'],'Die Speiseröhre liegt hinter der Luftröhre, Richtung Nacken.'],
+ ['Was liegt im Hals vorne, Richtung Kinn?','Luftröhre',['Speiseröhre','Nasenhöhle','Zunge'],'Merke: Luft vorne, Speise hinten.'],
+ ['Welcher Raum liegt ganz oben hinter der Nase?','Nasenhöhle',['Mundhöhle','Luftröhre','Speiseröhre'],'Darunter liegt die Mundhöhle mit der Zunge.'],
+ ['Ein anderes Wort für Stimmbänder ist …','Stimmlippen',['Stimmritze','Stimmrohr','Kehlkopf'],'Der Spalt zwischen den Stimmlippen heißt Stimmritze.'],
+ ['Wie ist die Stimmritze beim normalen Atmen?','offen',['geschlossen','halb voll','verschwunden'],'Offen: Die Luft strömt frei. Beim Singen und Sprechen schließt sie sich und schwingt.'],
+ ['Wie ist die Stimmritze beim Singen?','geschlossen, die Stimmbänder schwingen',['weit offen','gar nicht da','voller Wasser'],'Die Luft drückt gegen die geschlossenen Stimmlippen, sie öffnen und schließen sich ganz schnell.'],
+ ['Was machen Hals, Rachen und Mundraum beim Singen?','Sie sind der Resonanzraum und verstärken den Ton',['Sie erzeugen den Ton','Sie stoppen die Luft','Nichts'],'Wie der Bauch einer Gitarre.'],
+ ['Wie heißt die hohe Frauen- und Kinderstimme?','Sopran',['Alt','Tenor','Bass'],'Sopran hoch, Alt tief.'],
+ ['Wie heißt die tiefe Frauenstimme?','Alt',['Sopran','Tenor','Bass'],'Frauen: Sopran (hoch), Alt (tief).'],
+ ['Wie heißt die hohe Männerstimme?','Tenor',['Bass','Alt','Sopran'],'Männer: Tenor (hoch), Bass (tief).'],
+ ['Wie heißt die tiefe Männerstimme?','Bass',['Tenor','Alt','Sopran'],'Merke von hoch nach tief: Sopran, Alt, Tenor, Bass.'],
+ ['Womit formen wir im Mund die Laute?','mit Zunge und Lippen',['mit der Speiseröhre','mit der Luftröhre','mit der Lunge'],'Die Zunge liegt in der Mundhöhle.'],
+];
+function qGlottis(){const open=Math.random()<.5;return mc('So sieht die Stimmritze von oben aus. Was ist richtig?',open?'offen, beim Atmen':'geschlossen, beim Singen',[open?'geschlossen, beim Singen':'offen, beim Atmen','offen, beim Singen','geschlossen, beim Schlafen'],{fig:{t:'glottis',open},ex:'Offen = Atmen, die Luft strömt frei. Geschlossen = Sprechen oder Singen, die Stimmlippen schwingen.'})}
+
+/* Mozart */
+const MOZ=[
+ ['Wann wurde Mozart geboren?','27. Januar 1756',['5. Dezember 1791','1685','1770'],'Geboren 1756, gestorben 1791.'],
+ ['Wo wurde Mozart geboren?','in Salzburg',['in Wien','in Bonn','in Leipzig'],'Salzburg liegt in Österreich. Sein Geburtshaus ist heute ein Museum.'],
+ ['Wann und wo starb Mozart?','1791 in Wien',['1756 in Salzburg','1827 in Bonn','1800 in Paris'],'Er starb am 5. Dezember 1791 in Wien.'],
+ ['Wie alt wurde Mozart?','35 Jahre',['53 Jahre','25 Jahre','70 Jahre'],'1756 bis 1791: nur 35 Jahre.'],
+ ['Wie wurde Mozart als Kind genannt?','Wolferl',['Wolfi','Amadeo','Mozi'],'Sein ganzer Name: Wolfgang Amadeus Mozart.'],
+ ['Wie hieß Mozarts Vater?','Leopold Mozart',['Johann Mozart','Joseph Haydn','Franz Mozart'],'Leopold war Komponist, Geiger und Musiklehrer am Hof in Salzburg.'],
+ ['Was war Mozarts Vater von Beruf?','Komponist, Geiger und Musiklehrer',['Bäcker','Arzt','Kaiser'],'Er unterrichtete seine beiden Kinder selbst.'],
+ ['Wie war der Spitzname von Mozarts Schwester?','Nannerl',['Resi','Lieserl','Gretl'],'Richtiger Name: Maria Anna. Sie war 4½ Jahre älter.'],
+ ['Was stimmt über Nannerl?','Sie spielte toll Klavier und reiste als Kind mit',['Sie war Sängerin in Wien','Sie konnte nicht Klavier spielen','Sie war jünger als Wolfgang'],'Als Erwachsene durfte sie als Frau damals nicht weiter auftreten.'],
+ ['Was war Mozart als Kind?','ein Wunderkind',['ein Bäckerjunge','ein schlechter Schüler','ein Schlagzeuger'],'Mit 5 Jahren komponierte er, mit 6 spielte er vor Kaiserin Maria Theresia.'],
+ ['Wie alt war Mozart bei seinen ersten Kompositionen?','5 Jahre',['15 Jahre','10 Jahre','20 Jahre'],'Er spielte Klavier (Cembalo), Geige und Orgel.'],
+ ['Welche Stärke hatte Mozart?','ein riesiges musikalisches Gedächtnis',['Er konnte gut malen','Er war ein schneller Läufer','Er konnte gut rechnen'],'Mit 14 schrieb er ein langes Chorstück nach einmaligem Hören aus dem Gedächtnis auf.'],
+ ['Wie viele Sinfonien hat Mozart komponiert?','41',['9','104','12'],'41 Sinfonien sind nummeriert. (9 hat Beethoven, 104 Haydn.)'],
+ ['Welche Oper ist von Mozart?','Die Zauberflöte',['Fidelio','Carmen','Hänsel und Gretel'],'Fidelio ist von Beethoven.'],
+ ['Welche dieser drei sind Opern von Mozart?','Zauberflöte, Don Giovanni, Hochzeit des Figaro',['Zauberflöte, Fidelio, Carmen','Requiem, Nachtmusik, Fidelio','Aida, Don Giovanni, Carmen'],'Die Zauberflöte ist ein Singspiel (Oper mit gesprochenen Teilen).'],
+ ['Was war Mozarts letztes Werk?','das Requiem in d-Moll',['die Zauberflöte','Eine kleine Nachtmusik','die 41. Sinfonie'],'Er konnte es nicht mehr fertigstellen. Ein Schüler (Süßmayr) vollendete es.'],
+ ['Zu welcher Epoche gehört Mozart?','Wiener Klassik',['Barock','Romantik','Mittelalter'],'Die drei großen Komponisten der Wiener Klassik: Haydn, Mozart, Beethoven.'],
+ ['Wie hieß Mozarts Ehefrau?','Constanze',['Maria Theresia','Nannerl','Clara'],'Sie heirateten 1782 in Wien.'],
+ ['Wie viele Kinder hatten Mozart und Constanze?','6, aber nur 2 überlebten',['2','10','keine'],'Damals starben viele Kinder sehr früh.'],
+ ['In welcher Stadt lebte Mozart die meiste Zeit?','Salzburg',['Paris','London','Berlin'],'Bis 1781 in Salzburg (mit vielen Reisen), die letzten 10 Jahre in Wien.'],
+ ['Vor wem spielte Mozart mit 6 Jahren in Wien?','Kaiserin Maria Theresia',['Napoleon','dem Papst','König Ludwig'],'Er reiste mit Vater und Schwester durch ganz Europa.'],
+ ['Welches berühmte Stück ist auch von Mozart?','Eine kleine Nachtmusik',['Für Elise','Der Nussknacker','Die vier Jahreszeiten'],'Für Elise ist von Beethoven, die vier Jahreszeiten von Vivaldi.'],
+ ['Was war Mozart von Beruf?','Komponist, Pianist und Hofmusiker',['Maler','Schlagzeuger','Lehrer an einer Schule'],'Erst Hofmusiker in Salzburg, ab 1781 freier Musiker in Wien.'],
+];
+const MOZ_GAP={k:'gap',q:'Mozart-Steckbrief: Fülle die Lücken.',text:'Wolfgang Amadeus Mozart wurde 1756 in {Salzburg} geboren. Als Kind nannte man ihn {Wolferl}. Sein Vater {Leopold} war Komponist und Geiger. Mit seiner Schwester {Nannerl} reiste er als {Wunderkind} durch Europa. Er komponierte {41} Sinfonien und Opern wie die {Zauberflöte}. Sein letztes Werk war das {Requiem}. Er starb {1791} in {Wien}. Mozart ist ein Komponist der {Wiener Klassik}.',bank:['Salzburg','Wolferl','Leopold','Nannerl','Wunderkind','41','Zauberflöte','Requiem','1791','Wien','Wiener Klassik','Bonn','Barock','9','1770'],ex:'Lies dir den Steckbrief in den Lernkarten nochmal durch.'};
+const MOZ_FLASH=[['Lebensdaten','27. Januar 1756 bis 5. Dezember 1791 (35 Jahre)'],['Geburtsort','Salzburg'],['Spitzname','Wolferl'],['Vater','Leopold Mozart: Komponist, Geiger, Musiklehrer am Salzburger Hof'],['Schwester','Maria Anna, genannt Nannerl. Auch begabte Pianistin, reiste als Kind mit.'],['Beruf','Komponist, Pianist, Hofmusiker in Salzburg, später freier Musiker in Wien'],['Stärken','Wunderkind, komponierte mit 5, riesiges Gedächtnis, spielte Klavier, Geige und Orgel'],['Sinfonien','41'],['3 wichtige Opern','Die Zauberflöte, Don Giovanni, Die Hochzeit des Figaro'],['Letztes Werk','Requiem in d-Moll (unvollendet)'],['Meiste Zeit gelebt in','Salzburg (ab 1781 Wien)'],['Epoche','Wiener Klassik (mit Haydn und Beethoven)'],['Familie','Ehefrau Constanze, 6 Kinder, davon überlebten 2'],['Berühmtes Stück','Eine kleine Nachtmusik']];
+
+/* ---------- Themen ---------- */
+const many=(f,n,...a)=>Array.from({length:n},()=>f(...a));
+const T=[
+ {id:'noten',name:'Notennamen',desc:'Violin- und Bassschlüssel, vom großen C bis c³',sets:[
+   {id:'nv',name:'Violinschlüssel lesen',d:'Note erkennen',mk:()=>many(qNoteName,10,'treble')},
+   {id:'nb',name:'Bassschlüssel lesen',d:'Note erkennen',mk:()=>many(qNoteName,10,'bass')},
+   {id:'np',name:'Noten eintragen',d:'An die richtige Stelle tippen',mk:()=>shuf([...many(qPlace,4,'treble'),...many(qPlace,4,'bass')])},
+   {id:'nw',name:'Wissensfragen',d:'Oktaven und c¹',mk:()=>shuf(fixed(NOTE_MC))}]},
+ {id:'schl',name:'Schlüssel',desc:'Violin- und Bassschlüssel erkennen und malen',sets:[
+   {id:'sq',name:'Schlüssel-Quiz',d:'Fragen zu G- und F-Schlüssel',mk:()=>shuf([...fixed(CLEF_MC),qClefPic(),qClefPic()])},
+   {id:'sd',name:'Nachmalen',d:'Mit dem Finger oder Stift üben',draw:1}]},
+ {id:'werte',name:'Notenwerte & Takt',desc:'Ganze, Halbe, Viertel, Achtel, 3/4 und 4/4',sets:[
+   {id:'wq',name:'Notenwerte-Quiz',d:'Namen und Dauer',mk:()=>shuf([...many(qName,4),...many(qBeats,4)])},
+   {id:'wr',name:'Notenwert-Rätsel',d:'Noten-Mathe',mk:()=>shuf([...shuf(fixed(RIDDLES)).slice(0,8),...many(qRiddleMath,3)])},
+   {id:'wb',name:'Taktstriche setzen',d:'Wo endet der Takt?',mk:()=>many(qBars,5)},
+   {id:'wk',name:'Takte bauen',d:'Eigene 3/4- und 4/4-Takte',mk:()=>many(qBuild,4)},
+   {id:'wm',name:'Fehlender Notenwert',d:'Was gehört ans Fragezeichen?',mk:()=>shuf([...many(qMissing,5),...many(qMeter,3)])},
+   {id:'wt',name:'Lückentexte & Takt',d:'Grundschlag, Takt, Rhythmus',mk:()=>[NW_GAP,TAKT_GAP,...shuf(fixed(TAKT_MC))]}]},
+ {id:'drum',name:'Schlagzeug',desc:'Teile, Becken und Zusammenbau',sets:[
+   {id:'de',name:'Schlagzeug entdecken',d:'Tippe die Teile an',explore:1},
+   {id:'df',name:'Teile finden',d:'Wo ist was?',mk:()=>{const a=shuf(['bass','snare','tom1','floor','hihat','crash','ride','pedal']);return a.map(p=>({k:'drum',p,q:`Tippe auf: ${PARTS[p][0]}`,ex:PARTS[p][1]}))}},
+   {id:'dg',name:'Lückentext',d:'Wie im Arbeitsblatt',mk:()=>[DRUM_GAP]},
+   {id:'dq',name:'Quiz & Zusammenbau',d:'Fragen und Reihenfolge',mk:()=>[...shuf(fixed(DRUM_MC)).slice(0,8),DRUM_ORDER]}]},
+ {id:'stimme',name:'Stimme & Gesang',desc:'Stimmapparat, Tonerzeugung, Stimmlagen',sets:[
+   {id:'vg',name:'Tonerzeugung',d:'Lückentext',mk:()=>[VOICE_GAP]},
+   {id:'vq',name:'Stimmapparat-Quiz',d:'Was liegt wo, was macht was?',mk:()=>shuf([...fixed(VOICE_MC),qGlottis(),qGlottis()]).slice(0,12)}]},
+ {id:'mozart',name:'Mozart',desc:'Steckbrief, Leben, Werke, Familie',sets:[
+   {id:'mf',name:'Lernkarten',d:'Antippen zum Umdrehen',flash:1},
+   {id:'mq',name:'Mozart-Quiz',d:'Steckbrief-Fragen',mk:()=>shuf(fixed(MOZ)).slice(0,12)},
+   {id:'mg',name:'Steckbrief-Lückentext',d:'Alles in einem Text',mk:()=>[MOZ_GAP]}]},
+];
+const PROBE=()=>shuf([...many(qNoteName,3,'treble'),...many(qNoteName,3,'bass'),qPlace('treble'),qPlace('bass'),qName(),qBeats(),pick(fixed(RIDDLES)),qBars(),qMissing(),qBuild(),pick(fixed(TAKT_MC)),qDrum(),...shuf(fixed(DRUM_MC)).slice(0,2),...shuf(fixed(VOICE_MC)).slice(0,2),qGlottis(),...shuf(fixed(MOZ)).slice(0,4),qClefPic()]).concat([DRUM_GAP,VOICE_GAP]);
+const allSets=()=>T.flatMap(t=>t.sets.filter(s=>s.mk).map(s=>s.id));
+const topicPct=t=>{const s=t.sets.filter(x=>x.mk);return Math.round(s.reduce((a,x)=>a+(ST.best[x.id]||0),0)/s.length)};
+
+/* ---------- Lernkarten ---------- */
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const LEARN={
+ noten:()=>`<div class="lc wide"><h3>Violinschlüssel: c¹ bis c³</h3><div class="fig" style="overflow-x:auto;justify-content:flex-start">${staffSVG('treble',range(14,28),{labels:1,step:30,x0:52,scale:1.35})}</div>
+  <p>Linien von unten: <b>e¹ g¹ h¹ d² f²</b> („Es Geht Hurtig Durch Fleiß“). Zwischenräume: <b>f¹ a¹ c² e²</b>.</p></div>
+  <div class="lc wide"><h3>Bassschlüssel: großes C bis e¹</h3><div class="fig" style="overflow-x:auto;justify-content:flex-start">${staffSVG('bass',range(0,16),{labels:1,step:30,x0:52,scale:1.35})}</div>
+  <p>Linien von unten: <b>G H d f a</b> („Geh Hin Du Fauler Affe“). Zwischenräume: <b>A c e g</b>.</p></div>
+  <div class="lc"><h3>Die Oktaven</h3><table class="nt"><tr><td>Große Oktave</td><td><b>C D E F G A H</b></td></tr><tr><td>Kleine Oktave</td><td><b>c d e f g a h</b></td></tr><tr><td>Eingestrichen</td><td><b>c¹ … h¹</b></td></tr><tr><td>Zweigestrichen</td><td><b>c² … h²</b></td></tr><tr><td>Dreigestrichen</td><td><b>c³</b></td></tr></table></div>
+  <div class="lc"><h3>Merke</h3><ul><li>Im Deutschen heißt es <b>H</b>, nicht B.</li><li>Linien und Zwischenräume zählt man <b>von unten</b>.</li><li>c¹ ist das mittlere C: im Violinschlüssel 1. Hilfslinie unten, im Bassschlüssel 1. Hilfslinie oben.</li><li>Tipp: In den Aufgaben kannst du dir Noten auch anhören.</li></ul></div>`,
+ schl:()=>`<div class="lc"><h3>Violinschlüssel = G-Schlüssel</h3><div class="fig">${clefBig('treble')}</div><ul><li>Kringelt sich um die <b>2. Linie von unten</b>. Dort steht <b>g¹</b>.</li><li>Für hohe Töne: Geige, Flöte, Sopran, rechte Hand am Klavier.</li></ul><p><b>So malst du ihn:</b> Starte auf der 2. Linie. Male eine Schnecke um die Linie, die immer größer wird. Fahre nach oben über die 5. Linie, mache oben eine Schlaufe und ziehe den Strich gerade nach unten bis unter die 1. Linie. Unten endet er mit einem kleinen Haken.</p></div>
+  <div class="lc"><h3>Bassschlüssel = F-Schlüssel</h3><div class="fig">${clefBig('bass')}</div><ul><li>Beginnt mit einem dicken Punkt auf der <b>4. Linie von unten</b>. Dort steht das kleine <b>f</b>.</li><li>Für tiefe Töne: Cello, Kontrabass, Tuba, linke Hand am Klavier.</li></ul><p><b>So malst du ihn:</b> Dicker Punkt auf die 4. Linie. Von dort ein Bogen nach oben bis zur 5. Linie und in einem großen Bogen nach unten bis etwa zur 2. Linie. Rechts daneben zwei Punkte: einer über, einer unter der 4. Linie.</p></div>`,
+ werte:()=>`<div class="lc wide"><h3>Die vier Notenwerte</h3><table class="nt">${[4,2,1,.5].map(v=>`<tr><td>${icon(v)}</td><td><b>${VN[v]}</b></td><td>${VB[v]}</td><td>${v===4?'1 Ganze = 2 Halbe = 4 Viertel = 8 Achtel':v===2?'1 Halbe = 2 Viertel = 4 Achtel':v===1?'1 Viertel = 2 Achtel':'2 Achtel mit Balken = 1 Viertel'}</td></tr>`).join('')}</table></div>
+  <div class="lc"><h3>Grundschlag, Takt, Rhythmus</h3><ul><li><b>Grundschlag:</b> der gleichmäßige Puls, wie ein Herzschlag.</li><li><b>Takt:</b> teilt den Grundschlag in Gruppen. Der 1. Schlag ist betont. Taktstriche trennen die Takte.</li><li><b>Rhythmus:</b> die Folge von langen und kurzen Tönen.</li></ul></div>
+  <div class="lc"><h3>Taktarten</h3><p><b>4/4:</b> 4 Viertelschläge pro Takt. EINS zwei drei vier.</p><p><b>3/4:</b> 3 Viertelschläge pro Takt. EINS zwei drei (Walzer).</p><p>Obere Zahl = wie viele Schläge. Untere Zahl = welcher Notenwert ein Schlag ist (4 = Viertel).</p><p><b>Wichtig für die Arbeit:</b> keine Punktierung benutzen. Eine Ganze passt nicht in einen 3/4-Takt.</p></div>`,
+ drum:()=>`<div class="lc"><h3>Die Trommeln</h3><ul><li><b>Bassdrum:</b> groß, tief, rechter Fuß mit Fußmaschine.</li><li><b>Snare Drum:</b> zwischen den Knien, Schnarrteppich unten.</li><li><b>Hänge-Toms:</b> über der Bassdrum.</li><li><b>Stand-Tom:</b> rechts auf eigenen Beinen.</li></ul></div>
+  <div class="lc"><h3>Die drei Becken</h3><ul><li><b>Hi-Hat:</b> zwei Becken, linker Fuß mit Pedal.</li><li><b>Crash:</b> laute Akzente.</li><li><b>Ride:</b> gleichmäßige Rhythmen.</li></ul><p>Dazu: <b>Hocker</b> zum Sitzen, <b>Sticks</b> und <b>Besen</b> zum Spielen.</p></div>
+  <div class="lc"><h3>Aufbau (Rechtshänder)</h3><p>Bassdrum in die Mitte, Fußmaschine dran, Hocker dahinter. Snare zwischen die Knie, Hi-Hat links. Hänge-Toms auf die Bassdrum, Stand-Tom rechts. Zum Schluss Crash und Ride.</p></div>`,
+ stimme:()=>`<div class="lc"><h3>Der Stimmapparat</h3><ul><li><b>Nasenhöhle:</b> ganz oben hinter der Nase.</li><li><b>Mundhöhle</b> mit der <b>Zunge</b>.</li><li><b>Luftröhre:</b> vorne im Hals, führt zur Lunge.</li><li><b>Speiseröhre:</b> hinten, führt zum Magen.</li><li><b>Stimmbänder (Stimmlippen)</b> im Kehlkopf, oben an der Luftröhre.</li></ul><p>Merke: <b>Luft vorne, Speise hinten.</b></p></div>
+  <div class="lc"><h3>Stimmritze</h3><div class="fig">${glottis(true)}${glottis(false)}</div><p>Links <b>offen</b>: beim Atmen. Rechts <b>geschlossen</b>: beim Singen und Sprechen schwingen die Stimmlippen.</p></div>
+  <div class="lc"><h3>Die Tonerzeugung</h3><p>Der Atem versetzt die <b>Stimmbänder</b> in Schwingung. Die <b>Stimmritze</b> öffnet und schließt sich ganz schnell, so entstehen Schallwellen. Die <b>Luft</b> in Mund und Rachen schwingt mit. Hals, Rachen und Mund sind der <b>Resonanzraum</b>.</p></div>
+  <div class="lc"><h3>Stimmlagen</h3><p>Frauen und Kinder: <b>Sopran</b> (hoch), <b>Alt</b> (tief).<br>Männer: <b>Tenor</b> (hoch), <b>Bass</b> (tief).</p><p>Im <b>Stimmbruch</b> wächst bei Jungen der Kehlkopf, die Stimme wird tiefer.</p></div>`,
+ mozart:()=>`<div class="lc wide"><h3>Steckbrief Wolfgang Amadeus Mozart</h3><table class="nt">${MOZ_FLASH.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
+  <div class="lc wide"><h3>Bild beschreiben: so kannst du schreiben</h3><p>Auf dem Bild sieht man Wolfgang Amadeus Mozart. Er lebte von 1756 bis 1791 und wurde in Salzburg geboren. Schon als Kind war er ein Wunderkind: Mit 5 Jahren komponierte er, mit 6 spielte er vor der Kaiserin Maria Theresia. Seine Stärken waren sein unglaubliches Gedächtnis und dass er Klavier, Geige und Orgel spielte. Seine Schwester hieß Maria Anna, genannt Nannerl. Sie war auch eine sehr gute Pianistin. Mozart schrieb 41 Sinfonien und Opern wie Die Zauberflöte. Er gehört zur Wiener Klassik.</p></div>`,
+};
+function clefBig(c){return `<svg class="staff" viewBox="0 55 46 ${c==='treble'?90:70}" width="${c==='treble'?80:90}">${[0,1,2,3,4].map(i=>`<line x1="0" x2="46" y1="${80+i*10}" y2="${80+i*10}" stroke="currentColor" stroke-width="1"/>`).join('')}<path d="${CLEF[c]}" fill="currentColor" transform="translate(5,0)"/><line x1="0" x2="46" y1="${c==='treble'?110:90}" y2="${c==='treble'?110:90}" stroke="#ff7a1a" stroke-width="2.2"/></svg>`}
+function glottis(open){return `<svg viewBox="0 0 120 80" width="140" role="img" aria-label="Stimmritze ${open?'offen':'geschlossen'}"><rect x="2" y="2" width="116" height="76" rx="14" fill="#f3c9c3" stroke="#b67a72" stroke-width="2"/>${open?'<path d="M60 12 L42 68 Q60 74 78 68 Z" fill="#2a1414"/>':'<path d="M60 12 L58 68 Q60 70 62 68 Z" fill="#2a1414"/>'}<path d="M60 12 Q30 40 40 70 M60 12 Q90 40 80 70" fill="none" stroke="#e9e3df" stroke-width="7"/></svg>`}
+function drumSVG(){return `<svg class="drum" viewBox="0 0 400 300" width="100%" style="max-width:560px" role="img" aria-label="Schlagzeug">
+<g stroke="#7b8794" stroke-width="3"><line x1="80" y1="62" x2="70" y2="290"/><line x1="330" y1="78" x2="345" y2="290"/><line x1="45" y1="152" x2="45" y2="285"/><line x1="120" y1="210" x2="120" y2="282"/></g>
+<g data-p="stool"><ellipse cx="200" cy="148" rx="30" ry="9" fill="#3b3b3b" stroke="#222" stroke-width="2"/></g>
+<g data-p="crash"><ellipse cx="80" cy="60" rx="58" ry="10" fill="#e8b93a" stroke="#a37b12" stroke-width="2"/></g>
+<g data-p="ride"><ellipse cx="330" cy="76" rx="64" ry="11" fill="#d9a531" stroke="#8f6a10" stroke-width="2"/></g>
+<g data-p="bass"><circle cx="200" cy="222" r="64" fill="#0f7f81" stroke="#08494a" stroke-width="4"/><circle cx="200" cy="222" r="50" fill="#f6f1e8" stroke="#08494a" stroke-width="2"/><text x="200" y="228" text-anchor="middle" font-size="15" font-weight="800" fill="#0f7f81" font-family="Fredoka,sans-serif">Bassdrum</text></g>
+<g data-p="tom1"><rect x="138" y="122" width="50" height="34" rx="5" fill="#0f7f81" stroke="#08494a" stroke-width="2"/><ellipse cx="163" cy="122" rx="25" ry="7" fill="#f6f1e8" stroke="#08494a" stroke-width="2"/></g>
+<g data-p="tom2"><rect x="212" y="122" width="56" height="38" rx="5" fill="#0f7f81" stroke="#08494a" stroke-width="2"/><ellipse cx="240" cy="122" rx="28" ry="7" fill="#f6f1e8" stroke="#08494a" stroke-width="2"/></g>
+<g data-p="floor"><rect x="290" y="172" width="72" height="66" rx="6" fill="#0f7f81" stroke="#08494a" stroke-width="2"/><ellipse cx="326" cy="172" rx="36" ry="9" fill="#f6f1e8" stroke="#08494a" stroke-width="2"/><line x1="296" y1="238" x2="292" y2="288" stroke="#7b8794" stroke-width="3"/><line x1="356" y1="238" x2="360" y2="288" stroke="#7b8794" stroke-width="3"/></g>
+<g data-p="snare"><rect x="88" y="180" width="64" height="30" rx="5" fill="#c9d2da" stroke="#5b6b7a" stroke-width="2"/><ellipse cx="120" cy="180" rx="32" ry="8" fill="#f6f1e8" stroke="#5b6b7a" stroke-width="2"/></g>
+<g data-p="hihat"><ellipse cx="45" cy="146" rx="38" ry="7" fill="#e8b93a" stroke="#a37b12" stroke-width="2"/><ellipse cx="45" cy="156" rx="38" ry="7" fill="#e8b93a" stroke="#a37b12" stroke-width="2"/><rect x="30" y="282" width="30" height="8" rx="3" fill="#5b6b7a"/></g>
+<g data-p="pedal"><rect x="186" y="284" width="28" height="12" rx="3" fill="#ff7a1a" stroke="#a34a00" stroke-width="2"/><line x1="200" y1="284" x2="200" y2="270" stroke="#a34a00" stroke-width="3"/></g>
+</svg>`}
+
+/* ---------- Ansichten ---------- */
+const app=document.getElementById('app'),back=document.getElementById('back');
+back.onclick=()=>{if(location.hash.length>1)location.hash='';else home()};
+const ex=document.getElementById('examDate');ex.value=ST.exam||'';ex.onchange=()=>{ST.exam=ex.value;save();if(!location.hash)home()};
+
+function home(){back.style.display='none';
+ const d=ST.days[today()]||0,total=Object.values(ST.days).reduce((a,b)=>a+b,0);
+ let left='';if(ST.exam){const t=new Date(ST.exam+'T00:00'),n=new Date(today()+'T00:00');const x=Math.round((t-n)/864e5);left=x>1?`Noch ${x} Tage bis zur Arbeit`:x===1?'Morgen ist die Arbeit!':x===0?'Heute ist die Arbeit. Viel Erfolg!':''}
+ const PLAN=[['Tag 1','Notennamen & Schlüssel',['nv','nb','np','sq']],['Tag 2','Notenwerte & Takt',['wq','wr','wb','wk','wm','wt']],['Tag 3','Schlagzeug & Stimme',['df','dg','dq','vg','vq']],['Tag 4','Mozart',['mq','mg']],['Tag 5','Probearbeit + Fehler-Kiste',['probe']]];
+ const done=ids=>ids.every(i=>(ST.best[i]||0)>=80);
+ app.innerHTML=`<section class="hero"><div><div class="big">${left||'Fit für die Musik-Arbeit'}</div><p>Jeden Tag 30 Minuten: 5 Minuten Lernkarten lesen, 20 Minuten üben, 5 Minuten Fehler-Kiste. Falsche Antworten landen automatisch in der Fehler-Kiste.</p>
+ <div class="stats"><div><b>${d}</b><span>Aufgaben heute</span></div><div><b>${total}</b><span>Aufgaben insgesamt</span></div><div><b>${ST.mist.length}</b><span>in der Fehler-Kiste</span></div></div></div>
+ <div class="heroArt">${staffSVG('treble',[14,16,18,19,21,23,25,28],{step:30,x0:52,scale:1.2,w:290})}</div></section>
+ <h2 class="sect">Lernplan</h2><div class="plan">${PLAN.map(p=>`<div class="day ${done(p[2])?'done':''}"><b>${p[0]}</b>${p[1]}</div>`).join('')}</div>
+ <h2 class="sect">Themen</h2><div class="tiles">${T.map(t=>`<button class="tile" data-t="${t.id}"><h3>${t.name}</h3><p>${t.desc}</p><div class="bar"><i style="width:${topicPct(t)}%"></i></div><span style="font-size:13px;color:var(--soft)">${topicPct(t)} % geschafft</span></button>`).join('')}
+ <button class="tile special" data-x="probe"><h3>Probearbeit</h3><p>Gemischte Aufgaben aus allen Themen, wie in der echten Arbeit.</p><div class="bar"><i style="width:${ST.best.probe||0}%"></i></div><span style="font-size:13px;color:var(--soft)">Bestes Ergebnis: ${ST.best.probe||0} %</span></button>
+ <button class="tile special" data-x="mist"><h3>Fehler-Kiste</h3><p>${ST.mist.length?`${ST.mist.length} Aufgaben, die noch nicht saßen.`:'Leer. Super!'}</p></button></div>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;if(location.hash.slice(1)===id)topic(id);else location.hash=id});
+ app.querySelector('[data-x=probe]').onclick=()=>run(PROBE(),'probe','Probearbeit',null);
+ app.querySelector('[data-x=mist]').onclick=()=>{if(!ST.mist.length)return;run(shuf(ST.mist).slice(0,10).map(x=>Object.assign({},x,{fromMist:1})),'mist','Fehler-Kiste',null)};
+ scrollTo(0,0);
+}
+function topic(id){const t=T.find(x=>x.id===id);if(!t)return home();back.style.display='inline-block';
+ app.innerHTML=`<h2 style="font-size:clamp(28px,5vw,42px)">${t.name}</h2><div class="tabs"><button class="on" data-v="ex">Üben</button><button data-v="learn">Lernkarten</button></div><div id="tv"></div>`;
+ const tv=document.getElementById('tv');
+ const showEx=()=>{tv.innerHTML=`<div class="ex">${t.sets.map(s=>`<button class="exb" data-s="${s.id}"><b>${s.name}</b><span>${s.d}</span>${s.mk?`<em>Bestes: ${ST.best[s.id]||0} %</em>`:''}</button>`).join('')}</div>`;
+  tv.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=t.sets.find(x=>x.id===b.dataset.s);if(s.mk)run(s.mk(),s.id,s.name,t.id);else if(s.flash)flash(t.id);else if(s.draw)drawView(t.id);else if(s.explore)explore(t.id)})};
+ const showL=()=>{tv.innerHTML=`<div class="cards">${LEARN[id]()}</div>`};
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));b.dataset.v==='ex'?showEx():showL()});
+ showEx();scrollTo(0,0);
+}
+
+/* ---------- Übungs-Durchlauf ---------- */
+let S=null;
+function run(qs,sid,name,tid){S={qs,i:0,pts:0,sid,name,tid};back.style.display='inline-block';showQ()}
+function figHTML(f){if(!f)return'';
+ if(f.t==='staff')return staffSVG(f.c,f.n,{scale:1.9,w:130,x0:85});
+ if(f.t==='icon')return `<div style="font-size:0;color:var(--ink)"><svg viewBox="${f.v===.5?'-14':'-18'} 18 40 56" width="90" height="126">${note(0,62,f.v)}</svg></div>`;
+ if(f.t==='icons')return f.v.map(v=>`<svg viewBox="${v===.5?'-14':'-18'} 18 40 56" width="60" height="84" style="color:var(--ink)">${note(0,62,v)}</svg>`).join('<b style="font-size:30px">+</b>');
+ if(f.t==='rh')return rhythmSVG(f.tok,{ts:f.ts,qv:f.qv,end:1}).svg;
+ if(f.t==='clefpic')return clefBig(f.c);
+ if(f.t==='glottis')return glottis(f.open);
+ return''}
+function showQ(){
+ if(S.i>=S.qs.length)return endRun();
+ const q=S.qs[S.i];
+ app.innerHTML=`<div class="q"><div class="qh"><span>${esc(S.name)}</span><span>Aufgabe ${S.i+1} von ${S.qs.length}</span></div><div class="prog"><i style="width:${S.i/S.qs.length*100}%"></i></div>
+ <div class="qt">${esc(q.q)}</div><div id="qa"></div><div id="fb"></div></div>`;
+ const qa=document.getElementById('qa');
+ ({mc:rMC,place:rPlace,bars:rBars,build:rBuild,gap:rGap,order:rOrder,drum:rDrum})[q.k](q,qa,done);
+ scrollTo(0,0);
+}
+function done(score,q,extra){
+ S.pts+=score;ST.days[today()]=(ST.days[today()]||0)+1;
+ const key=JSON.stringify({k:q.k,q:q.q,a:q.a,d:q.d,p:q.p,fig:q.fig,text:q.text,m:q.m});
+ ST.mist=ST.mist.filter(m=>m._key!==key);
+ if(score<1){const c={};for(const k in q)if(!k.startsWith('_')&&k!=='fromMist')c[k]=q[k];c._key=key;ST.mist.push(c);if(ST.mist.length>40)ST.mist.shift()}
+ save();
+ const ok=score>=1;
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?pick(['Richtig!','Super!','Genau so!','Klasse!']):score>0?`Teilweise richtig (${Math.round(score*100)} %)`:'Leider falsch.'}${extra?`<p>${extra}</p>`:''}${q.ex?`<p>${esc(q.ex)}</p>`:''}</div><button class="go" id="next">${S.i+1<S.qs.length?'Weiter':'Auswerten'}</button>`;
+ const n=document.getElementById('next');n.onclick=()=>{S.i++;showQ()};n.focus({preventScroll:true});
+ n.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function endRun(){
+ const pct=Math.round(S.pts/S.qs.length*100);
+ if(S.sid!=='mist')ST.best[S.sid]=Math.max(ST.best[S.sid]||0,pct);save();
+ const st=pct>=90?3:pct>=70?2:pct>=40?1:0;
+ const msg=pct>=90?'Hervorragend! Das sitzt.':pct>=70?'Gut gemacht! Noch ein Durchgang, dann sitzt es.':pct>=40?'Schon einiges richtig. Lies die Lernkarten und probier es nochmal.':'Nicht schlimm. Erst die Lernkarten, dann nochmal üben.';
+ app.innerHTML=`<div class="q end"><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="big">${pct} %</div><p style="font-size:19px">${msg}</p>
+ <button class="go2" id="again">Nochmal</button><button class="go" id="home">${S.tid?'Zum Thema':'Zum Start'}</button></div>`;
+ const {sid,name,tid}=S;
+ document.getElementById('again').onclick=()=>{if(sid==='probe')run(PROBE(),sid,name,null);else if(sid==='mist'){if(ST.mist.length)run(shuf(ST.mist).slice(0,10),'mist',name,null);else home()}else{const s=T.find(t=>t.id===tid).sets.find(x=>x.id===sid);run(s.mk(),sid,name,tid)}};
+ document.getElementById('home').onclick=()=>{if(tid)topic(tid);else if(location.hash.length>1)location.hash='';else home()};
+}
+
+/* Multiple Choice */
+function rMC(q,el,cb){
+ el.innerHTML=`${q.fig?`<div class="fig">${figHTML(q.fig)}${q.play!=null?'<button class="ghost" id="pl">▶ Anhören</button>':''}</div>`:''}<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+ const pl=el.querySelector('#pl');if(pl)pl.onclick=()=>play(q.play);
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(q.opts[x.dataset.i]===q.a)x.classList.add('ok')});
+  const ok=q.opts[b.dataset.i]===q.a;if(!ok)b.classList.add('bad');cb(ok?1:0,q,ok?'':`Richtig ist: <b>${esc(q.a)}</b>`)});
+}
+/* Note eintragen */
+function rPlace(q,el,cb){
+ const [lo,hi]=RANGE[q.c];let cur=null,locked=false;
+ const draw=()=>{const extra=cur!=null?noteHead(110,yOf(q.c,cur),q.c,cur,locked?(cur===q.d?'#178a4a':'#cc3030'):'#ff7a1a'):'';
+  const ok=locked&&cur!==q.d?noteHead(150,yOf(q.c,q.d),q.c,q.d,'#178a4a'):'';
+  return staffSVG(q.c,[],{w:190,scale:2.2,top:40,h:115,extra:extra+ok+`<rect id="hit" x="40" y="40" width="150" height="115" fill="transparent"/>`})};
+ el.innerHTML=`<div class="fig" id="pf">${draw()}</div><p class="hint">Tippe auf die Linie oder den Zwischenraum. Du kannst die Note verschieben, bis du auf „Prüfen“ drückst.</p><button class="go2" id="chk" disabled>Prüfen</button>`;
+ const pf=el.querySelector('#pf');
+ pf.addEventListener('pointerdown',e=>{if(locked)return;const svg=pf.querySelector('svg');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  let d=Math.round((120-p.y)/5)+BASE[q.c];d=Math.max(lo,Math.min(hi,d));cur=d;pf.innerHTML=draw();el.querySelector('#chk').disabled=false;play(d)});
+ el.querySelector('#chk').onclick=e=>{if(cur==null)return;locked=true;e.target.style.display='none';pf.innerHTML=draw();cb(cur===q.d?1:0,q,cur===q.d?'':`Du hast ${nm(cur)} gesetzt. Grün ist ${nm(q.d)}.`)};
+}
+/* Taktstriche */
+function rBars(q,el,cb){
+ const sel=new Set();let locked=false;const corr=new Set();let s=0;q.tok.forEach((v,i)=>{s+=v;if(Math.abs(s%q.m)<1e-9&&i<q.tok.length-1)corr.add(i)});
+ const draw=()=>{const r=rhythmSVG(q.tok,{ts:q.m+'/4',end:1,scale:1.45});const xs=r.xs;let over='';
+  for(let i=0;i<xs.length-1;i++){const gx=(xs[i]+xs[i+1])/2+3;const on=sel.has(i);const col=locked?(corr.has(i)?'#178a4a':'#cc3030'):'#0f7f81';
+   if(on||(locked&&corr.has(i)))over+=`<line x1="${gx}" x2="${gx}" y1="40" y2="84" stroke="${col}" stroke-width="3" ${!on?'stroke-dasharray="4 3"':''}/>`;
+   if(!locked)over+=`<rect data-g="${i}" x="${gx-9}" y="22" width="18" height="70" fill="${on?'rgba(15,127,129,.08)':'transparent'}"/>`}
+  return rhythmSVG(q.tok,{ts:q.m+'/4',end:1,scale:1.45,over}).svg};
+ el.innerHTML=`<div class="fig" id="bf" style="overflow-x:auto;justify-content:flex-start">${draw()}</div><p class="hint">Zähle mit: Viertel = 1, Halbe = 2, Ganze = 4, zwei Achtel = 1. Der Doppelstrich am Ende ist schon da.</p><button class="go2" id="chk">Prüfen</button>`;
+ const bf=el.querySelector('#bf');
+ bf.onclick=e=>{const g=e.target.closest('[data-g]');if(!g||locked)return;const i=+g.dataset.g;sel.has(i)?sel.delete(i):sel.add(i);bf.innerHTML=draw()};
+ el.querySelector('#chk').onclick=e=>{locked=true;e.target.style.display='none';bf.innerHTML=draw();let good=0;corr.forEach(i=>{if(sel.has(i))good++});const wrong=[...sel].filter(i=>!corr.has(i)).length;
+  const sc=Math.max(0,(good-wrong)/corr.size);cb(sc>=1?1:Math.round(sc*100)/100,q,sc>=1?'':'Grün gestrichelt = hier fehlte ein Taktstrich. Rot = falscher Strich.')};
+}
+/* Takt bauen */
+function rBuild(q,el,cb){
+ let tok=[];const sum=()=>tok.reduce((a,b)=>a+b,0);
+ const draw=()=>{el.querySelector('#bd').innerHTML=rhythmSVG(tok.length?tok:[],{ts:q.m+'/4',end:1,minW:220,scale:1.5}).svg;const s=sum();el.querySelector('#sm').innerHTML=`${String(s).replace('.5',',5')} von ${q.m} Schlägen ${s>q.m?'<span style="color:var(--bad)">zu viel!</span>':s===q.m?'<span style="color:var(--ok)">voll</span>':''}`};
+ el.innerHTML=`<div class="fig" id="bd" style="overflow-x:auto"></div><div class="sum" id="sm"></div><div class="vals">${[4,2,1,.5].map(v=>`<button data-v="${v}">${icon(v)}${VN[v]}</button>`).join('')}</div><button class="ghost" id="un">↶ Rückgängig</button><button class="ghost" id="cl">Leeren</button><br><button class="go2" id="chk">Prüfen</button>`;
+ el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{tok.push(+b.dataset.v);draw()});
+ el.querySelector('#un').onclick=()=>{tok.pop();draw()};el.querySelector('#cl').onclick=()=>{tok=[];draw()};
+ el.querySelector('#chk').onclick=e=>{const s=sum(),dif=new Set(tok).size;let msg='';
+  if(s!==q.m)msg=s<q.m?`Der Takt ist noch nicht voll: ${String(s).replace('.5',',5')} statt ${q.m} Schläge.`:`Zu viele Schläge: ${String(s).replace('.5',',5')} statt ${q.m}.`;
+  else if(dif<2)msg='Der Takt ist voll, aber du musst mindestens zwei verschiedene Notenwerte benutzen.';
+    el.querySelectorAll('button').forEach(b=>b.disabled=true);cb(msg?0:1,q,msg||'Dein Takt ist genau richtig.')};
+ draw();
+}
+/* Lückentext */
+function rGap(q,el,cb){
+ const ans=[];const parts=q.text.split(/\{([^}]+)\}/);let html='';
+ parts.forEach((p,i)=>{if(i%2){ans.push(p.split('|'));html+=`<button class="gap" data-g="${ans.length-1}">&nbsp;</button>`}else html+=esc(p)});
+ const val=new Array(ans.length).fill(null);let act=0,locked=false;
+ el.innerHTML=`<div class="gaptext">${html}</div><div class="bank">${shuf(q.bank).map(w=>`<button class="chip">${esc(w)}</button>`).join('')}</div><button class="go2" id="chk">Prüfen</button>`;
+ const gaps=[...el.querySelectorAll('.gap')];
+ const upd=()=>gaps.forEach((g,i)=>{g.textContent=val[i]||' ';g.classList.toggle('act',i===act&&!locked)});
+ gaps.forEach((g,i)=>g.onclick=()=>{if(locked)return;if(val[i]&&act===i)val[i]=null;act=i;upd()});
+ el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(locked)return;val[act]=c.textContent;const nx=val.findIndex(v=>!v);act=nx<0?act:nx;upd()});
+ upd();
+ el.querySelector('#chk').onclick=e=>{locked=true;e.target.style.display='none';let ok=0;
+  gaps.forEach((g,i)=>{const r=val[i]&&ans[i].includes(val[i]);if(r)ok++;g.classList.add(r?'ok':'bad');if(!r)g.innerHTML=`${esc(val[i]||'–')}<small>${esc(ans[i][0])}</small>`});
+  gaps.forEach(g=>g.classList.remove('act'));
+  cb(ok===ans.length?1:Math.round(ok/ans.length*100)/100,q,`${ok} von ${ans.length} Lücken richtig.`)};
+}
+/* Reihenfolge */
+function rOrder(q,el,cb){
+ const items=shuf(q.items.map((t,i)=>({t,i})));const pickd=[];
+ const draw=()=>{el.innerHTML=`<p class="hint">Tippe die Schritte nacheinander an. Antippen in deiner Liste entfernt einen Schritt wieder.</p><div class="olist">${items.map((o,k)=>`<button class="oi ${pickd.includes(o)?'used':''}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>
+  <h3 style="margin-top:16px">Deine Reihenfolge</h3><div class="olist" id="mine">${pickd.map((o,k)=>`<button class="oi" data-m="${k}"><b>${k+1}.</b>${esc(o.t)}</button>`).join('')||'<p class="hint">Noch nichts ausgewählt.</p>'}</div><button class="go2" id="chk" ${pickd.length<items.length?'disabled':''}>Prüfen</button>`;
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const o=items[b.dataset.k];if(!pickd.includes(o)){pickd.push(o);draw()}});
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pickd.splice(+b.dataset.m,1);draw()});
+  el.querySelector('#chk').onclick=()=>{let ok=0;el.querySelectorAll('[data-m]').forEach((b,k)=>{const r=pickd[k].i===k;if(r)ok++;b.classList.add(r?'ok':'bad');b.onclick=null});el.querySelectorAll('[data-k]').forEach(b=>b.onclick=null);el.querySelector('#chk').style.display='none';
+   cb(ok===items.length?1:Math.round(ok/items.length*100)/100,q,`${ok} von ${items.length} Schritten an der richtigen Stelle. Richtige Reihenfolge:<br>${q.items.map((t,k)=>`${k+1}. ${esc(t)}`).join('<br>')}`)}};
+ draw();
+}
+/* Schlagzeug */
+function rDrum(q,el,cb){
+ el.innerHTML=`<div class="fig">${drumSVG()}</div>`;let locked=false;
+ const same=p=>p===q.p||(q.p==='tom1'&&p==='tom2')||(q.p==='tom2'&&p==='tom1');
+ el.querySelectorAll('[data-p]').forEach(g=>g.onclick=()=>{if(locked)return;locked=true;const ok=same(g.dataset.p);
+  el.querySelectorAll('[data-p]').forEach(x=>{if(same(x.dataset.p))x.classList.add('hl')});
+  cb(ok?1:0,q,ok?'':`Das war: ${PARTS[g.dataset.p][0]}. Orange markiert ist ${PARTS[q.p][0]}.`)});
+}
+function explore(tid){back.style.display='inline-block';
+ app.innerHTML=`<div class="q"><div class="qt">Tippe auf ein Teil des Schlagzeugs</div><p class="hint">So sieht der Schlagzeuger sein Set (Rechtshänder).</p><div class="fig">${drumSVG()}</div><div class="info" id="inf">Tippe auf eine Trommel, ein Becken, das Pedal oder den Hocker.</div><button class="go" id="bk">Zurück zum Thema</button></div>`;
+ app.querySelectorAll('[data-p]').forEach(g=>g.onclick=()=>{app.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('hl',x===g));const p=PARTS[g.dataset.p];document.getElementById('inf').innerHTML=`<b>${p[0]}</b><br>${p[1]}`});
+ document.getElementById('bk').onclick=()=>topic(tid);scrollTo(0,0);
+}
+/* Lernkarten Mozart */
+function flash(tid){back.style.display='inline-block';let i=0,b=false;const C=shuf(MOZ_FLASH);
+ const draw=()=>{app.innerHTML=`<div class="q"><div class="qh"><span>Mozart-Lernkarten</span><span>${i+1} von ${C.length}</span></div><div class="prog"><i style="width:${(i+1)/C.length*100}%"></i></div>
+  <button class="flash ${b?'back':''}" id="fc"><span class="f1">${esc(C[i][0])}</span>${b?`<span class="f2">${esc(C[i][1])}</span>`:'<span class="hint">Antippen zum Umdrehen</span>'}</button>
+  <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button class="ghost" id="pv">← Zurück</button><button class="ghost" id="nx">Weiter →</button></div><button class="go" id="bk">Zurück zum Thema</button></div>`;
+  document.getElementById('fc').onclick=()=>{b=!b;draw()};
+  document.getElementById('pv').onclick=()=>{i=(i-1+C.length)%C.length;b=false;draw()};
+  document.getElementById('nx').onclick=()=>{i=(i+1)%C.length;b=false;draw()};
+  document.getElementById('bk').onclick=()=>topic(tid)};
+ draw();scrollTo(0,0);
+}
+/* Schlüssel nachmalen */
+function drawView(tid){back.style.display='inline-block';let c='treble',ghost=true;
+ const render=()=>{app.innerHTML=`<div class="q"><div class="qt">Schlüssel nachmalen</div><div class="tabs"><button data-c="treble" class="${c==='treble'?'on':''}">Violinschlüssel</button><button data-c="bass" class="${c==='bass'?'on':''}">Bassschlüssel</button><button id="gh">${ghost?'Vorlage ausblenden':'Vorlage zeigen'}</button></div>
+  <div class="draw" id="dw"><svg viewBox="0 55 120 95">${[0,1,2,3,4].map(i=>`<line x1="0" x2="120" y1="${80+i*10}" y2="${80+i*10}" stroke="#1c2733" stroke-width=".8"/>`).join('')}${ghost?`<path d="${CLEF[c]}" fill="#ff7a1a" opacity=".25" transform="translate(${c==='treble'?42:40},0)"/>`:''}<line x1="0" x2="8" y1="${c==='treble'?110:90}" y2="${c==='treble'?110:90}" stroke="#ff7a1a" stroke-width="2"/><text x="10" y="${c==='treble'?112:92}" font-size="6" fill="#ff7a1a" font-family="Nunito">${c==='treble'?'g¹-Linie':'f-Linie'}</text></svg><canvas id="cv"></canvas></div>
+  <p class="hint">${c==='treble'?'Start auf der 2. Linie (g¹), Schnecke nach außen, oben eine Schlaufe, gerade nach unten bis unter das System, kleiner Haken.':'Dicker Punkt auf der 4. Linie (f), Bogen nach oben und groß nach unten bis zur 2. Linie, zwei Punkte rechts um die 4. Linie.'}</p>
+  <button class="ghost" id="clr">Löschen</button><button class="go" id="bk">Zurück zum Thema</button></div>`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c=b.dataset.c;render()});
+  document.getElementById('gh').onclick=()=>{ghost=!ghost;render()};
+  document.getElementById('bk').onclick=()=>topic(tid);
+  const cv=document.getElementById('cv'),dw=document.getElementById('dw');
+  const fit=()=>{const r=dw.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;const x=cv.getContext('2d');x.scale(k,k);x.lineWidth=Math.max(3,r.width/90);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1c2733'};
+  fit();let dn=false;const ctx=()=>cv.getContext('2d');
+  const P=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{dn=true;cv.setPointerCapture(e.pointerId);const[x,y]=P(e);const g=ctx();g.beginPath();g.moveTo(x,y);g.lineTo(x+.1,y+.1);g.stroke()};
+  cv.onpointermove=e=>{if(!dn)return;const[x,y]=P(e);const g=ctx();g.lineTo(x,y);g.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>{dn=false};
+  document.getElementById('clr').onclick=fit;
+ };
+ render();scrollTo(0,0);
+}
+
+/* Start */
+function route(){const h=location.hash.slice(1);if(T.some(t=>t.id===h))topic(h);else home()}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

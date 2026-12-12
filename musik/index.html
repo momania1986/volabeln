@@ -30,12 +30,19 @@ header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wr
 header h1{font-size:clamp(26px,5vw,40px);margin:0;flex:1 1 260px}
 header button{background:#1a1108;color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;min-height:44px}
 #back{display:none}
+.timer{display:flex;align-items:center;gap:10px;background:#1a1108;color:#fff;border-radius:999px;padding:6px 14px 6px 8px;min-height:44px;font-weight:800;font-size:15px}
+.timer .ring{--p:0;width:32px;height:32px;border-radius:50%;background:conic-gradient(#ff7a1a calc(var(--p)*1%),#4a3a2c 0);display:grid;place-items:center}
+.timer .ring i{width:22px;height:22px;border-radius:50%;background:#1a1108;display:grid;place-items:center;font-style:normal;font-size:11px}
+.timer small{display:block;font-weight:600;font-size:12px;opacity:.75;line-height:1.1}
+.timer.goal .ring{background:#4fd18a}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#178a4a;color:#fff;padding:14px 22px;border-radius:18px;font-weight:800;font-size:18px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9;max-width:92vw;text-align:center}
 .exam{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
 .exam input{font:inherit;font-size:16px;border-radius:10px;border:2px solid #1a1108;padding:6px 8px;background:#fff;color:#1a1108;min-height:40px}
 </style>
 <header><div class="wrap">
 <button id="back" aria-label="Zurück zur Startseite">← Start</button>
 <h1>Mein Musik-Trainer</h1>
+<div class="timer" id="tmr" role="timer" aria-live="off"><div class="ring" id="tring"><i id="tico">⏸</i></div><div><span id="ttime">0:00 / 30:00</span><small id="tstat">Lernzeit heute</small></div></div>
 <label class="exam">Arbeit am <input type="date" id="examDate"></label>
 </div></header>
 
@@ -204,8 +211,9 @@ const icon=v=>`<svg viewBox="${v===.5?'-6':'-12'} 20 30 52" width="26" height="4
 
 /* ---------- Speicher ---------- */
 const KEY='musiktrainer-v1';
-let ST={best:{},days:{},mist:[],exam:''};
+let ST={best:{},days:{},mist:[],exam:'',time:{},goalShown:''};
 try{const r=localStorage.getItem(KEY);if(r)ST=Object.assign(ST,JSON.parse(r))}catch(e){}
+ST.time=ST.time||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 
@@ -448,7 +456,7 @@ function home(){back.style.display='none';
  const PLAN=[['Tag 1','Notennamen & Schlüssel',['nv','nb','np','sq']],['Tag 2','Notenwerte & Takt',['wq','wr','wb','wk','wm','wt']],['Tag 3','Schlagzeug & Stimme',['df','dg','dq','vg','vq']],['Tag 4','Mozart',['mq','mg']],['Tag 5','Probearbeit + Fehler-Kiste',['probe']]];
  const done=ids=>ids.every(i=>(ST.best[i]||0)>=80);
  app.innerHTML=`<section class="hero"><div><div class="big">${left||'Fit für die Musik-Arbeit'}</div><p>Jeden Tag 30 Minuten: 5 Minuten Lernkarten lesen, 20 Minuten üben, 5 Minuten Fehler-Kiste. Falsche Antworten landen automatisch in der Fehler-Kiste.</p>
- <div class="stats"><div><b>${d}</b><span>Aufgaben heute</span></div><div><b>${total}</b><span>Aufgaben insgesamt</span></div><div><b>${ST.mist.length}</b><span>in der Fehler-Kiste</span></div></div></div>
+ <div class="stats"><div><b>${Math.floor((ST.time[today()]||0)/60)}</b><span>Minuten heute gelernt</span></div><div><b>${d}</b><span>Aufgaben heute</span></div><div><b>${total}</b><span>Aufgaben insgesamt</span></div><div><b>${ST.mist.length}</b><span>in der Fehler-Kiste</span></div></div></div>
  <div class="heroArt">${staffSVG('treble',[14,16,18,19,21,23,25,28],{step:30,x0:52,scale:1.2,w:290})}</div></section>
  <h2 class="sect">Lernplan</h2><div class="plan">${PLAN.map(p=>`<div class="day ${done(p[2])?'done':''}"><b>${p[0]}</b>${p[1]}</div>`).join('')}</div>
  <h2 class="sect">Themen</h2><div class="tiles">${T.map(t=>`<button class="tile" data-t="${t.id}"><h3>${t.name}</h3><p>${t.desc}</p><div class="bar"><i style="width:${topicPct(t)}%"></i></div><span style="font-size:13px;color:var(--soft)">${topicPct(t)} % geschafft</span></button>`).join('')}
@@ -630,6 +638,28 @@ function drawView(tid){back.style.display='inline-block';let c='treble',ghost=tr
  };
  render();scrollTo(0,0);
 }
+
+/* Lern-Timer: zählt nur aktive Zeit, pausiert nach 30 s ohne Eingabe, neuer Tag ab Mitternacht */
+const GOAL=30*60,IDLE=30000;let lastAct=Date.now(),tick=0;
+const actv=()=>{lastAct=Date.now()};
+['pointerdown','keydown','touchstart','wheel','scroll'].forEach(ev=>window.addEventListener(ev,actv,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)actv();showT()});
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function showT(){const t=ST.time[today()]||0,run=!document.hidden&&Date.now()-lastAct<=IDLE;
+ document.getElementById('ttime').textContent=`${mmss(Math.min(t,99*60))} / 30:00`;
+ document.getElementById('tring').style.setProperty('--p',Math.min(100,t/GOAL*100));
+ document.getElementById('tico').textContent=t>=GOAL?'✓':run?'▶':'⏸';
+ document.getElementById('tstat').textContent=t>=GOAL?'Ziel für heute geschafft':run?'Lernzeit läuft':'Pausiert, tippe weiter';
+ document.getElementById('tmr').classList.toggle('goal',t>=GOAL)}
+function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),6000)}
+setInterval(()=>{const d=today();
+ for(const k of Object.keys(ST.time))if(k<d)delete ST.time[k];
+ if(!document.hidden&&Date.now()-lastAct<=IDLE){ST.time[d]=(ST.time[d]||0)+1;
+  if(ST.time[d]===GOAL&&ST.goalShown!==d){ST.goalShown=d;toast('30 Minuten geschafft! Super gelernt heute.');save()}
+  if(++tick%5===0)save()}
+ showT()},1000);
+window.addEventListener('pagehide',save);
+showT();
 
 /* Start */
 function route(){const h=location.hash.slice(1);if(T.some(t=>t.id===h))topic(h);else home()}

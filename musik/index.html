@@ -86,6 +86,7 @@ main{padding:22px 0 60px}
 .lc h3{font-size:20px;color:var(--sup)}
 .lc p,.lc ul{margin:.35em 0}.lc ul{padding-left:1.2em}
 .lc.wide{grid-column:1/-1}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tl div{border-left:4px solid var(--acc);padding:4px 10px;background:var(--bg);border-radius:0 10px 10px 0;font-size:15px;line-height:1.3}.tl b{display:block;font-family:Fredoka,sans-serif;font-size:20px;color:var(--acc)}
 .ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .exb{background:var(--sup);color:#fff;border-radius:18px;padding:16px;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:4px}
 .exb b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
@@ -350,7 +351,7 @@ const MOZ=[
  ['Wie wurde Mozart als Kind genannt?','Wolferl',['Wolfi','Amadeo','Mozi'],'Sein ganzer Name: Wolfgang Amadeus Mozart.'],
  ['Wie hieß Mozarts Vater?','Leopold Mozart',['Johann Mozart','Joseph Haydn','Franz Mozart'],'Leopold war Komponist, Geiger und Musiklehrer am Hof in Salzburg.'],
  ['Was war Mozarts Vater von Beruf?','Komponist, Geiger und Musiklehrer',['Bäcker','Arzt','Kaiser'],'Er unterrichtete seine beiden Kinder selbst.'],
- ['Wie war der Spitzname von Mozarts Schwester?','Nannerl',['Resi','Lieserl','Gretl'],'Richtiger Name: Maria Anna. Sie war 4½ Jahre älter.'],
+ ['Wie war der Spitzname von Mozarts Schwester?','Nannerl',['Resi','Lieserl','Gretl'],'Richtiger Name: Maria Anna. Sie war etwa fünf Jahre älter.'],
  ['Was stimmt über Nannerl?','Sie spielte toll Klavier und reiste als Kind mit',['Sie war Sängerin in Wien','Sie konnte nicht Klavier spielen','Sie war jünger als Wolfgang'],'Als Erwachsene durfte sie als Frau damals nicht weiter auftreten.'],
  ['Was war Mozart als Kind?','ein Wunderkind',['ein Bäckerjunge','ein schlechter Schüler','ein Schlagzeuger'],'Mit 5 Jahren komponierte er, mit 6 spielte er vor Kaiserin Maria Theresia.'],
  ['Wie alt war Mozart bei seinen ersten Kompositionen?','5 Jahre',['15 Jahre','10 Jahre','20 Jahre'],'Er spielte Klavier (Cembalo), Geige und Orgel.'],
@@ -368,7 +369,68 @@ const MOZ=[
  ['Was war Mozart von Beruf?','Komponist, Pianist und Hofmusiker',['Maler','Schlagzeuger','Lehrer an einer Schule'],'Erst Hofmusiker in Salzburg, ab 1781 freier Musiker in Wien.'],
 ];
 const MOZ_GAP={k:'gap',q:'Mozart-Steckbrief: Fülle die Lücken.',text:'Wolfgang Amadeus Mozart wurde 1756 in {Salzburg} geboren. Als Kind nannte man ihn {Wolferl}. Sein Vater {Leopold} war Komponist und Geiger. Mit seiner Schwester {Nannerl} reiste er als {Wunderkind} durch Europa. Er komponierte {41} Sinfonien und Opern wie die {Zauberflöte}. Sein letztes Werk war das {Requiem}. Er starb {1791} in {Wien}. Mozart ist ein Komponist der {Wiener Klassik}.',bank:['Salzburg','Wolferl','Leopold','Nannerl','Wunderkind','41','Zauberflöte','Requiem','1791','Wien','Wiener Klassik','Bonn','Barock','9','1770'],ex:'Lies dir den Steckbrief in den Lernkarten nochmal durch.'};
-const MOZ_FLASH=[['Lebensdaten','27. Januar 1756 bis 5. Dezember 1791 (35 Jahre)'],['Geburtsort','Salzburg'],['Spitzname','Wolferl'],['Vater','Leopold Mozart: Komponist, Geiger, Musiklehrer am Salzburger Hof'],['Schwester','Maria Anna, genannt Nannerl. Auch begabte Pianistin, reiste als Kind mit.'],['Beruf','Komponist, Pianist, Hofmusiker in Salzburg, später freier Musiker in Wien'],['Stärken','Wunderkind, komponierte mit 5, riesiges Gedächtnis, spielte Klavier, Geige und Orgel'],['Sinfonien','41'],['3 wichtige Opern','Die Zauberflöte, Don Giovanni, Die Hochzeit des Figaro'],['Letztes Werk','Requiem in d-Moll (unvollendet)'],['Meiste Zeit gelebt in','Salzburg (ab 1781 Wien)'],['Epoche','Wiener Klassik (mit Haydn und Beethoven)'],['Familie','Ehefrau Constanze, 6 Kinder, davon überlebten 2'],['Berühmtes Stück','Eine kleine Nachtmusik']];
+const MOZ_FLASH=[['Lebensdaten','27. Januar 1756 bis 5. Dezember 1791 (35 Jahre)'],['Geburtsort','Salzburg'],['Spitzname','Wolferl'],['Vater','Leopold Mozart: Komponist, Geiger, Musiklehrer am Salzburger Hof'],['Schwester','Maria Anna, genannt Nannerl, etwa 5 Jahre älter. Spielte Cembalo, reiste als Kind mit.'],['Beruf','Komponist, Pianist, Hofmusiker in Salzburg, später freier Musiker in Wien'],['Stärken','Wunderkind, komponierte mit 5, riesiges Gedächtnis, spielte Klavier, Geige und Orgel'],['Sinfonien','41'],['3 wichtige Opern','Die Zauberflöte, Don Giovanni, Die Hochzeit des Figaro'],['Letztes Werk','Requiem in d-Moll (unvollendet)'],['Meiste Zeit gelebt in','Salzburg (ab 1781 Wien)'],['Epoche','Wiener Klassik (mit Haydn und Beethoven)'],['Familie','Ehefrau Constanze, 6 Kinder, davon überlebten 2'],['Berühmtes Stück','Eine kleine Nachtmusik (1787)'],
+ ['Taufname','Johannes Chrysostomus Wolfgangus Theophilus Mozart'],
+ ['Amadeus','Theophilus heißt Gottlieb. Daraus machte er Amadeus (lateinisch), Amadeo (italienisch), Amadé (französisch).'],
+ ['Lehrbuch des Vaters','„Versuch einer gründlichen Violinschule“'],
+ ['Kunststück als Kind','Klavier spielen, obwohl die Tasten mit einem Tuch verdeckt waren'],
+ ['Ehrung vom Papst','Orden „Ritter vom Goldenen Sporn“ (Italienreise)'],
+ ['Dienstherr in Salzburg','Fürsterzbischof Hieronymus Graf Colloredo. Mozart fühlte sich bei ihm eingeengt.'],
+ ['1778','Die Mutter stirbt in Paris auf der gemeinsamen Reise.'],
+ ['Aloysia Weber','Sängerin aus Mannheim, Mozarts erste Liebe. Constanze ist ihre Schwester.'],
+ ['1781','Bruch mit Colloredo, Graf Arco wirft ihn mit einem Fußtritt hinaus. Mozart bleibt in Wien.'],
+ ['Leben in Wien','Freier Lehrer, Komponist, Pianist und Konzertveranstalter. Viel Geld verdient, noch mehr ausgegeben.'],
+ ['1787','Erfolge in Prag mit Figaro und Don Giovanni, Eine kleine Nachtmusik, „Kaiserlicher Hofmusik-Compositeur“, der Vater stirbt.'],
+ ['Joseph Haydn','Freund und Vorbild. Mozart widmete ihm 6 Streichquartette. Haydn: So ein Talent kommt in 100 Jahren nicht wieder.']];
+const MOZ_KIND=[
+ ['Wie lautet Mozarts Taufname?','Johannes Chrysostomus Wolfgangus Theophilus Mozart',['Wolfgang Amadeus Leopold Mozart','Johann Sebastian Mozart','Joseph Wolfgang Mozart'],'Den Namen Theophilus änderte er später in Amadeus.'],
+ ['Was bedeutet Theophilus (und Amadeus)?','Gottlieb',['Wunderkind','Musikant','Salzburger'],'Theophilus ist griechisch, Amadeus lateinisch, beides heißt Gottlieb.'],
+ ['Welches berühmte Lehrbuch schrieb Leopold Mozart?','Versuch einer gründlichen Violinschule',['Die Zauberflöte','Das Klavierbuch für Kinder','Die Kunst der Fuge'],'Leopold war Hofmusiker, Komponist und Violinlehrer in Salzburg.'],
+ ['Welche Instrumente lernte Wolfgang ab 1760?','Cembalo, Orgel und Violine',['Flöte und Trompete','Schlagzeug und Gitarre','Harfe und Cello'],'Der Vater unterrichtete ihn selbst.'],
+ ['Wie entstanden Wolfgangs erste Kompositionen?','durch Improvisationsübungen',['durch Abschreiben','in der Schule','im Kirchenchor'],'Improvisieren heißt: Musik spontan erfinden.'],
+ ['Warum plante Leopold die Konzertreisen?','Um die Wunderkinder zu zeigen und Erfolg und Geld zu verdienen',['Weil die Familie Urlaub machen wollte','Weil Wolfgang krank war','Um Instrumente zu kaufen'],'Nannerl und Wolferl wurden als musikalische Wunderkinder vorgeführt.'],
+ ['Was machte Wolferl 1762 bei Kaiserin Maria Theresia?','Er sprang ihr auf den Schoß und küsste sie',['Er schlief ein','Er weinte','Er spielte Schlagzeug'],'Das berichtete der Vater stolz in einem Brief.'],
+ ['Wie lange dauerte die Europa-Tournee ab 1763?','dreieinhalb Jahre',['drei Wochen','ein halbes Jahr','zehn Jahre'],'Die Familie reiste mit Reisewagen, Diener und Reiseklavier.'],
+ ['Welches Kunststück zeigte Wolfgang bei Konzerten?','Er spielte Klavier, obwohl die Tasten mit einem Tuch verdeckt waren',['Er spielte zwei Geigen gleichzeitig','Er sang rückwärts','Er spielte mit den Füßen'],'So stand es in einer Konzert-Anzeige.'],
+ ['Wie waren die Reisejahre für die Kinder?','sehr anstrengend: üben, Sprachen lernen, oft schwer krank',['nur Spaß und Urlaub','langweilig','ganz ohne Auftritte'],'Die Geschwister schwebten mehrmals wochenlang in Lebensgefahr.'],
+ ['Was wurde 1764 veröffentlicht?','Mozarts erste gedruckte Kompositionen, Violinsonaten',['die Zauberflöte','das Requiem','seine erste Sinfonie im Radio'],'Er war da erst 8 Jahre alt.'],
+ ['Was komponierte Mozart 1768?','seine erste Oper',['das Requiem','Eine kleine Nachtmusik','die Zauberflöte'],'In Wien dirigierte er auch seine erste Messe.'],
+ ['Was wurde Mozart 1769?','Konzertmeister der Salzburger Hofkapelle',['Kaiser von Österreich','Bürgermeister von Salzburg','Lehrer in Paris'],'Erst unbezahlt, ab 1772 bezahlt.'],
+ ['Wohin reiste er dreimal mit seinem Vater?','nach Italien',['nach Amerika','nach Russland','nach Afrika'],'Dort lernte er viel über Opern und nahm Kompositionsunterricht.'],
+ ['Welche Ehrung bekam er vom Papst?','den Orden „Ritter vom Goldenen Sporn“',['eine Krone','einen goldenen Flügel','ein Schloss'],'Das war die höchste offizielle Ehrung auf der Italienreise.'],
+];
+const MOZ_JUGEND=[
+ ['Wer war Mozarts Dienstherr in Salzburg?','Fürsterzbischof Hieronymus Graf Colloredo',['Kaiserin Maria Theresia','Joseph Haydn','Graf Weber'],'Bei ihm fühlte sich Mozart immer mehr eingeengt.'],
+ ['Wie fühlte sich der junge Mozart in Salzburg?','eingeengt und unfrei',['frei und glücklich','gelangweilt, aber zufrieden','berühmt und reich'],'Er wollte sich künstlerisch entfalten, durfte aber nicht.'],
+ ['Was war für den Jugendlichen anders als für das Wunderkind?','Er war jetzt nur ein angestellter Hofmusiker unter vielen',['Er wurde noch mehr gefeiert','Er musste nicht mehr üben','Er durfte überall hinreisen'],'Als Kind in ganz Europa gefeiert, als Jugendlicher ein Angestellter.'],
+ ['Was passierte 1777?','Colloredo verbot eine Reise, Mozart bat um Entlassung',['Mozart heiratete','Mozart starb','Mozart wurde Kaiser'],'Danach reiste er mit seiner Mutter los.'],
+ ['Mit wem reiste Mozart 1777 nach München, Mannheim und Paris?','mit seiner Mutter',['mit Constanze','mit Haydn','mit Nannerl'],'Er suchte eine neue Stelle, aber ohne Erfolg.'],
+ ['Was geschah 1778 in Paris?','Mozarts Mutter starb',['Mozart heiratete','Mozart wurde Kaiser','Die Zauberflöte wurde gespielt'],'Ein sehr trauriges Erlebnis für ihn.'],
+ ['In wen verliebte sich Mozart in Mannheim?','in die Sängerin Aloysia Weber',['in Constanze Weber','in Maria Theresia','in Nannerl'],'Später heiratete er ihre Schwester Constanze.'],
+ ['Was wollte Vater Leopold?','dass Wolfgang weiterreist und nach Salzburg zurückkommt',['dass er in Mannheim bleibt','dass er Aloysia heiratet','dass er aufhört zu komponieren'],'Der Vater ermahnte ihn mehrfach.'],
+ ['Was wurde Mozart 1779 in Salzburg?','Hoforganist',['Fürsterzbischof','Bürgermeister','Konzertmeister in Paris'],'Er war also wieder in Salzburg angestellt.'],
+ ['Was passierte 1781?','endgültiger Bruch mit Colloredo, Graf Arco warf ihn mit einem Fußtritt hinaus',['Mozart wurde Hoforganist','Mozart zog nach Paris','Die Mutter starb'],'Mozart blieb danach in Wien.'],
+ ['Was schrieb Mozart danach seinem Vater über Salzburg?','Ihm liege an Salzburg wenig und am Erzbischof gar nichts',['Er vermisse Salzburg sehr','Er wolle sofort zurück','Der Erzbischof sei sein bester Freund'],'Er war wütend und wollte frei sein.'],
+];
+const MOZ_SPAET=[
+ ['Wen heiratete Mozart 1782?','Constanze Weber, die Schwester von Aloysia',['Aloysia Weber','Maria Theresia','Nannerl'],'Der Vater war gegen die Heirat.'],
+ ['Wie fand der Vater, dass Mozart in Wien blieb?','Er war dagegen',['Er freute sich sehr','Es war ihm egal','Er zog mit nach Wien'],'Mozart blieb trotzdem.'],
+ ['Wie verdiente Mozart in Wien sein Geld?','als freier Lehrer, Komponist, Pianist und Konzertveranstalter',['als Bäcker','als fest angestellter Hofmusiker in Salzburg','als Soldat'],'Er war selbstständig, suchte aber immer eine feste Stelle.'],
+ ['Warum hatte Mozart trotz guter Einnahmen Geldsorgen?','teurer Lebensstil: Kleidung, Bälle, Billardtisch, Pferd, vornehme Wohnungen',['Er verdiente gar nichts','Er spendete alles','Er wurde bestohlen'],'Er gab mehr aus, als er verdiente.'],
+ ['Wem widmete Mozart 1785 sechs Streichquartette?','Joseph Haydn',['seinem Vater','Colloredo','Beethoven'],'Haydn war sein Freund und Vorbild.'],
+ ['Wo feierte Mozart 1787 große Erfolge?','in Prag mit Figaro und Don Giovanni',['in Paris mit der Zauberflöte','in London mit dem Requiem','in Salzburg mit Sinfonien'],'1787 war sein ereignisreichstes Jahr.'],
+ ['Welchen Titel bekam Mozart 1787 in Wien?','Kaiserlicher Hofmusik-Compositeur',['Ritter vom Goldenen Sporn','Fürsterzbischof','Domkapellmeister'],'Den Orden Ritter vom Goldenen Sporn bekam er schon als Jugendlicher vom Papst.'],
+ ['Wer starb 1787?','Mozarts Vater Leopold',['Mozarts Mutter','Joseph Haydn','Constanze'],'Die Mutter war schon 1778 in Paris gestorben.'],
+ ['Was wurde Mozart in seinem letzten Lebensjahr?','stellvertretender Domkapellmeister',['Kaiser','Hoforganist in Salzburg','Konzertmeister in Prag'],'Erst jetzt wurde seine Lage etwas besser.'],
+ ['Welche zwei großen Opern schrieb Mozart 1791?','Die Zauberflöte und La clemenza di Tito',['Figaro und Don Giovanni','Fidelio und Carmen','Requiem und Nachtmusik'],'La clemenza di Tito war ein Auftrag zur Kaiserkrönung.'],
+ ['Für wen schrieb Mozart das Requiem?','für einen anonymen (unbekannten) Auftraggeber',['für den Kaiser','für Colloredo','für seine Mutter'],'Ein Requiem ist eine Totenmesse. Mozart starb, bevor es fertig war.'],
+ ['Was sagte Joseph Haydn über Mozart?','So ein Talent bekommt die Welt in 100 Jahren nicht wieder',['Er sei ein schlechter Musiker','Er solle nach Salzburg zurück','Er spiele zu laut'],'Haydn bewunderte Mozart sehr.'],
+ ['Mit welchen Schwierigkeiten kämpfte Mozart in Wien?','Geldsorgen, keine feste Stelle, sehr viel Arbeit',['Er hatte keine Schüler','Niemand mochte seine Musik','Er durfte nicht komponieren'],'Er arbeitete enorm viel, um seinen Lebensstil zu bezahlen.'],
+];
+const MOZ_TL=[[1756,'Geburt in Salzburg'],[1762,'Erste Konzertreise, Besuch bei Kaiserin Maria Theresia'],[1763,'Start der dreieinhalbjährigen Europa-Tournee'],[1764,'Erste gedruckte Kompositionen (Violinsonaten)'],[1768,'Erste Oper'],[1769,'Konzertmeister in Salzburg, erste Italienreise'],[1777,'Reise mit der Mutter nach München, Mannheim und Paris'],[1778,'Die Mutter stirbt in Paris'],[1779,'Hoforganist in Salzburg'],[1781,'Bruch mit Colloredo, Mozart bleibt in Wien'],[1782,'Hochzeit mit Constanze Weber'],[1785,'Sechs Streichquartette für Joseph Haydn'],[1787,'Erfolge in Prag, Eine kleine Nachtmusik, Tod des Vaters'],[1791,'Zauberflöte, Requiem, Tod in Wien']];
+function qTimeline(){const ev=shuf(MOZ_TL).slice(0,6).sort((a,b)=>a[0]-b[0]);return {k:'order',q:'Zeitstrahl: Tippe die Ereignisse in der richtigen Reihenfolge an (vom ältesten zum neuesten).',items:ev.map(e=>e[1]),ex:ev.map(e=>`${e[0]}: ${e[1]}`).join(' · ')}}
+function qYear(){const e=pick(MOZ_TL);const w=shuf(MOZ_TL.filter(x=>x!==e)).slice(0,3).map(x=>x[1]);return mc(`Was geschah ${e[0]}?`,e[1],w,{ex:`${e[0]}: ${e[1]}.`})}
+const MOZ_GAP2={k:'gap',q:'Mozarts Leben in drei Teilen: Fülle die Lücken.',text:'Als Kind wurde Mozart von seinem Vater {Leopold} unterrichtet. Mit seiner Schwester Nannerl reiste er als Wunderkind durch Europa und besuchte 1762 die Kaiserin {Maria Theresia}. Vom Papst bekam er den Orden {Ritter vom Goldenen Sporn}. Als Jugendlicher fühlte er sich beim Fürsterzbischof {Colloredo} eingeengt. 1778 starb seine {Mutter} in Paris. In Mannheim verliebte er sich in {Aloysia} Weber. 1781 blieb er in {Wien} und heiratete 1782 {Constanze}. Wegen seines teuren Lebensstils hatte er oft {Geldsorgen}. 1785 widmete er {Haydn} sechs Streichquartette.',bank:['Leopold','Maria Theresia','Ritter vom Goldenen Sporn','Colloredo','Mutter','Aloysia','Wien','Constanze','Geldsorgen','Haydn','Nannerl','Paris','Beethoven','Salzburg'],ex:'Kindheit: Wunderkind auf Reisen. Jugend: unfrei in Salzburg. Späte Jahre: frei, aber mit Geldsorgen in Wien.'};
 
 /* ---------- Themen ---------- */
 const many=(f,n,...a)=>Array.from({length:n},()=>f(...a));
@@ -396,12 +458,16 @@ const T=[
  {id:'stimme',name:'Stimme & Gesang',desc:'Stimmapparat, Tonerzeugung, Stimmlagen',sets:[
    {id:'vg',name:'Tonerzeugung',d:'Lückentext',mk:()=>[VOICE_GAP]},
    {id:'vq',name:'Stimmapparat-Quiz',d:'Was liegt wo, was macht was?',mk:()=>shuf([...fixed(VOICE_MC),qGlottis(),qGlottis()]).slice(0,12)}]},
- {id:'mozart',name:'Mozart',desc:'Steckbrief, Leben, Werke, Familie',sets:[
+ {id:'mozart',name:'Mozart',desc:'Steckbrief, Kindheit, Jugend, späte Jahre, Zeitstrahl',sets:[
    {id:'mf',name:'Lernkarten',d:'Antippen zum Umdrehen',flash:1},
    {id:'mq',name:'Mozart-Quiz',d:'Steckbrief-Fragen',mk:()=>shuf(fixed(MOZ)).slice(0,12)},
-   {id:'mg',name:'Steckbrief-Lückentext',d:'Alles in einem Text',mk:()=>[MOZ_GAP]}]},
+   {id:'mk',name:'Kindheit',d:'Wunderkind auf Reisen',mk:()=>shuf(fixed(MOZ_KIND)).slice(0,10)},
+   {id:'mj',name:'Jugendzeit',d:'Salzburg, Colloredo, Mannheim, Paris',mk:()=>shuf(fixed(MOZ_JUGEND))},
+   {id:'ms',name:'Späte Jahre',d:'Wien, Constanze, Erfolge, Geldsorgen',mk:()=>shuf(fixed(MOZ_SPAET)).slice(0,10)},
+   {id:'mz',name:'Zeitstrahl',d:'Was geschah wann?',mk:()=>shuf([qTimeline(),qTimeline(),...many(qYear,6)])},
+   {id:'mg',name:'Lückentexte',d:'Steckbrief und Lebenslauf',mk:()=>[MOZ_GAP,MOZ_GAP2]}]},
 ];
-const PROBE=()=>shuf([...many(qNoteName,3,'treble'),...many(qNoteName,3,'bass'),qPlace('treble'),qPlace('bass'),qName(),qBeats(),pick(fixed(RIDDLES)),qBars(),qMissing(),qBuild(),pick(fixed(TAKT_MC)),qDrum(),...shuf(fixed(DRUM_MC)).slice(0,2),...shuf(fixed(VOICE_MC)).slice(0,2),qGlottis(),...shuf(fixed(MOZ)).slice(0,4),qClefPic()]).concat([DRUM_GAP,VOICE_GAP]);
+const PROBE=()=>shuf([...many(qNoteName,3,'treble'),...many(qNoteName,3,'bass'),qPlace('treble'),qPlace('bass'),qName(),qBeats(),pick(fixed(RIDDLES)),qBars(),qMissing(),qBuild(),pick(fixed(TAKT_MC)),qDrum(),...shuf(fixed(DRUM_MC)).slice(0,2),...shuf(fixed(VOICE_MC)).slice(0,2),qGlottis(),...shuf(fixed(MOZ)).slice(0,2),...shuf([...fixed(MOZ_KIND),...fixed(MOZ_JUGEND),...fixed(MOZ_SPAET)]).slice(0,3),qYear(),qClefPic()]).concat([DRUM_GAP,VOICE_GAP]);
 const allSets=()=>T.flatMap(t=>t.sets.filter(s=>s.mk).map(s=>s.id));
 const topicPct=t=>{const s=t.sets.filter(x=>x.mk);return Math.round(s.reduce((a,x)=>a+(ST.best[x.id]||0),0)/s.length)};
 
@@ -426,7 +492,11 @@ const LEARN={
   <div class="lc"><h3>Stimmritze</h3><div class="fig">${glottis(true)}${glottis(false)}</div><p>Links <b>offen</b>: beim Atmen. Rechts <b>geschlossen</b>: beim Singen und Sprechen schwingen die Stimmlippen.</p></div>
   <div class="lc"><h3>Die Tonerzeugung</h3><p>Der Atem versetzt die <b>Stimmbänder</b> in Schwingung. Die <b>Stimmritze</b> öffnet und schließt sich ganz schnell, so entstehen Schallwellen. Die <b>Luft</b> in Mund und Rachen schwingt mit. Hals, Rachen und Mund sind der <b>Resonanzraum</b>.</p></div>
   <div class="lc"><h3>Stimmlagen</h3><p>Frauen und Kinder: <b>Sopran</b> (hoch), <b>Alt</b> (tief).<br>Männer: <b>Tenor</b> (hoch), <b>Bass</b> (tief).</p><p>Im <b>Stimmbruch</b> wächst bei Jungen der Kehlkopf, die Stimme wird tiefer.</p></div>`,
- mozart:()=>`<div class="lc wide"><h3>Steckbrief Wolfgang Amadeus Mozart</h3><table class="nt">${MOZ_FLASH.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
+ mozart:()=>`<div class="lc wide"><h3>Zeitstrahl</h3><div class="tl">${MOZ_TL.map(e=>`<div><b>${e[0]}</b><span>${e[1]}</span></div>`).join('')}</div></div>
+  <div class="lc"><h3>Kindheit (1756 bis 1769)</h3><ul><li>Taufname: Johannes Chrysostomus Wolfgangus Theophilus. Theophilus = Gottlieb, daraus wurde <b>Amadeus</b>.</li><li>Vater <b>Leopold</b>: Hofmusiker, Komponist, Violinlehrer. Schrieb die „Violinschule“.</li><li>Nannerl lernt Cembalo. Wolfgang ab 1760 Cembalo, Orgel, Violine. Erste Stücke durch Improvisieren.</li><li>Konzertreisen als <b>Wunderkinder</b>, für Ruhm und Geld.</li><li>1762 München und Wien: Wolferl springt <b>Maria Theresia</b> auf den Schoß.</li><li>1763: Europa-Tournee, dreieinhalb Jahre. Kunststück: Klavier mit verdeckten Tasten.</li><li>Sehr anstrengend: üben, Sprachen lernen, oft schwer krank.</li><li>1764 erste gedruckte Werke (Violinsonaten), 1768 erste Oper.</li><li>1769 <b>Konzertmeister</b> in Salzburg, drei Italienreisen, Papst-Orden „Ritter vom Goldenen Sporn“.</li></ul></div>
+  <div class="lc"><h3>Jugendzeit (bis 1781)</h3><ul><li>Kein Wunderkind mehr, nur ein Hofmusiker unter vielen. Bewerbungen in Wien erfolglos.</li><li>Dienstherr: Fürsterzbischof <b>Colloredo</b>. Mozart fühlt sich eingeengt.</li><li>1777: Reise verboten, Mozart bittet um Entlassung. Reise mit der <b>Mutter</b> nach München, Mannheim, Paris. Keine Stelle gefunden.</li><li>Mannheim: verliebt in die Sängerin <b>Aloysia Weber</b>.</li><li><b>1778</b> stirbt die Mutter in Paris.</li><li>1779 Hoforganist in Salzburg.</li><li><b>1781</b> Bruch mit Colloredo, Graf Arco wirft ihn mit einem Fußtritt hinaus.</li></ul><p><b>Seine Gefühle:</b> eingeengt, unfrei, nicht ernst genommen, wütend auf den Erzbischof, traurig über die Mutter, verliebt in Aloysia, er wollte frei sein.</p></div>
+  <div class="lc"><h3>Späte Jahre in Wien (1781 bis 1791)</h3><ul><li>Bleibt gegen den Willen des Vaters in Wien.</li><li><b>1782</b> Hochzeit mit <b>Constanze Weber</b>, Aloysias Schwester.</li><li>Frei: Lehrer, Komponist, Pianist, Konzertveranstalter.</li><li>Verdient viel, gibt mehr aus: Kleidung, Bälle, Billardtisch, Pferd, teure Wohnungen.</li><li>1785: 6 Streichquartette für <b>Joseph Haydn</b>.</li><li><b>1787</b>: Erfolge in Prag mit Figaro und Don Giovanni, Eine kleine Nachtmusik, „Kaiserlicher Hofmusik-Compositeur“, der Vater stirbt.</li><li>1791: stellvertretender Domkapellmeister, Zauberflöte, La clemenza di Tito, Requiem für einen anonymen Auftraggeber.</li><li>Stirbt am <b>5. Dezember 1791</b> in Wien.</li></ul><p><b>Schwierigkeiten in Wien:</b> Geldsorgen, keine feste Stelle, riesiges Arbeitspensum, Streit mit dem Vater.</p><p><b>Haydn:</b> So ein Talent bekommt die Welt in 100 Jahren nicht wieder.</p></div>
+  <div class="lc wide"><h3>Steckbrief Wolfgang Amadeus Mozart</h3><table class="nt">${MOZ_FLASH.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
   <div class="lc wide"><h3>Bild beschreiben: so kannst du schreiben</h3><p>Auf dem Bild sieht man Wolfgang Amadeus Mozart. Er lebte von 1756 bis 1791 und wurde in Salzburg geboren. Schon als Kind war er ein Wunderkind: Mit 5 Jahren komponierte er, mit 6 spielte er vor der Kaiserin Maria Theresia. Seine Stärken waren sein unglaubliches Gedächtnis und dass er Klavier, Geige und Orgel spielte. Seine Schwester hieß Maria Anna, genannt Nannerl. Sie war auch eine sehr gute Pianistin. Mozart schrieb 41 Sinfonien und Opern wie Die Zauberflöte. Er gehört zur Wiener Klassik.</p></div>`,
 };
 function clefBig(c){return `<svg class="staff" viewBox="0 55 46 ${c==='treble'?90:70}" width="${c==='treble'?80:90}">${[0,1,2,3,4].map(i=>`<line x1="0" x2="46" y1="${80+i*10}" y2="${80+i*10}" stroke="currentColor" stroke-width="1"/>`).join('')}<path d="${CLEF[c]}" fill="currentColor" transform="translate(5,0)"/><line x1="0" x2="46" y1="${c==='treble'?110:90}" y2="${c==='treble'?110:90}" stroke="#ff7a1a" stroke-width="2.2"/></svg>`}
